@@ -369,5 +369,27 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
 }
 </style>
 
+<style>
+.hero.live {
+  background: #080000 url('./stanley-live.png')
+    center / 100% 100% no-repeat !important;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.hero.live .live-icon,
+.hero.live strong,
+.hero.live small {
+  display: none !important;
+}
+
+.hero.live:hover,
+.hero.live:focus {
+  transform: translateY(-4px) scale(1.025);
+  box-shadow: 0 0 25px #ff202080;
+  border-color: #ff3030;
+}
+</style>
+
 </body>
 </html>
