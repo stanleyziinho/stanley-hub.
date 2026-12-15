@@ -206,5 +206,117 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
 })();
 </script>
 
+<style>
+.dialog {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+#stanleyLiveMode {
+  font-size: 12px;
+  margin: 8px 0;
+}
+</style>
+
+<script>
+(function(){
+  var KEY = 'stanleyLiveManual';
+  var content = document.getElementById('dialogContent');
+  var save = document.getElementById('saveBtn');
+  var card = document.querySelector('.hero.live');
+
+  function getManual(){
+    try {
+      return localStorage.getItem(KEY) || '';
+    } catch(e){
+      return '';
+    }
+  }
+
+  function valid(url){
+    try {
+      var u = new URL(url);
+      return /^https?:$/.test(u.protocol) &&
+        !!u.hostname && !u.username && !u.password;
+    } catch(e){
+      return false;
+    }
+  }
+
+  function addSettings(){
+    if(!document.getElementById('url_sports')) return;
+    if(document.getElementById('url_live')) return;
+
+    var box = document.createElement('div');
+
+    box.innerHTML =
+      '<label for="url_live">Stanley Live</label>'+
+      '<input id="url_live" type="url" '+
+      'placeholder="Endereco manual (opcional)">'+
+      '<p id="stanleyLiveMode"></p>'+
+      '<p style="font-size:12px">'+
+      'Deixe vazio para usar o endereco automatico.</p>';
+
+    content.appendChild(box);
+
+    var input = document.getElementById('url_live');
+    input.value = getManual();
+
+    function status(){
+      var el = document.getElementById('stanleyLiveMode');
+      var manual = !!input.value.trim();
+
+      el.textContent = manual ?
+        'MODO MANUAL' : 'MODO AUTOMATICO';
+
+      el.style.color = manual ?
+        '#ffcc66' : '#43e6a0';
+    }
+
+    input.addEventListener('input',status);
+    status();
+  }
+
+  new MutationObserver(addSettings).observe(content,{
+    childList:true
+  });
+
+  save.addEventListener('click',function(e){
+    var input = document.getElementById('url_live');
+    if(!input) return;
+
+    var url = input.value.trim();
+
+    if(url && !valid(url)){
+      e.stopImmediatePropagation();
+      alert('Informe um endereco HTTP ou HTTPS valido.');
+      return;
+    }
+
+    try {
+      if(url){
+        localStorage.setItem(KEY,url);
+      }else{
+        localStorage.removeItem(KEY);
+      }
+    }catch(err){
+      e.stopImmediatePropagation();
+      alert('Nao foi possivel salvar o endereco.');
+    }
+  },true);
+
+  if(card){
+    card.addEventListener('click',function(e){
+      var url = getManual();
+
+      if(url && valid(url)){
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.location.href = url;
+      }
+    },true);
+  }
+})();
+</script>
+
 </body>
 </html>
