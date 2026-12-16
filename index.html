@@ -1100,13 +1100,13 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
     showControls();
   },true);
 
-  new MutationObserver(updateIcons).observe(play,{
-    childList:true
-  });
+  play.addEventListener('click',function(){
+  setTimeout(updateIcons,100);
+});
 
-  new MutationObserver(updateIcons).observe(audio,{
-    childList:true
-  });
+audio.addEventListener('click',function(){
+  setTimeout(updateIcons,100);
+});
 
   updateIcons();
   showControls();
