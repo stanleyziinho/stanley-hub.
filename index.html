@@ -391,5 +391,415 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
 }
 </style>
 
+<style>
+.main-grid {
+  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+}
+
+.hero.live {
+  display: none !important;
+}
+
+#stanleyLivePanel {
+  width: 100%;
+  margin-bottom: 18px;
+  background: #080b12;
+  border: 1px solid #64303a;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 5px 25px rgba(0,0,0,.4);
+}
+
+.sl-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  color: white;
+  background: linear-gradient(90deg,#350c17,#101722);
+}
+
+.sl-header strong {
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+
+#slStatus {
+  font-size: 11px;
+  color: #ffb0b0;
+}
+
+.sl-screen {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;
+  background: #000 url('./stanley-live.png.PNG')
+    center / contain no-repeat;
+}
+
+#slVideo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  visibility: hidden;
+}
+
+.sl-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 10px;
+  gap: 8px;
+}
+
+.sl-controls button {
+  border: 1px solid #414d60;
+  border-radius: 8px;
+  background: #1b2535;
+  color: white;
+  padding: 10px 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.sl-controls button:focus {
+  outline: 2px solid #57caff;
+  background: #284969;
+}
+
+@media(min-width:681px) {
+  .sl-screen {
+    padding-top: 0;
+    height: 43vh;
+  }
+}
+
+@media(max-width:680px) {
+  .main-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+
+<script>
+(function(){
+  'use strict';
+
+  var grid = document.querySelector('.main-grid');
+  if(!grid || document.getElementById('stanleyLivePanel')) return;
+
+  var panel = document.createElement('section');
+  panel.id = 'stanleyLivePanel';
+
+  panel.innerHTML =
+    '<div class="sl-header">'+
+      '<strong>STANLEY LIVE</strong>'+
+      '<span id="slStatus">CONECTANDO...</span>'+
+    '</div>'+
+    '<div class="sl-screen">'+
+      '<video id="slVideo" autoplay muted playsinline webkit-playsinline></video>'+
+    '</div>'+
+    '<div class="sl-controls">'+
+      '<button id="slPlay">Reproduzir</button>'+
+      '<button id="slAudio">Ativar som</button>'+
+      '<button id="slFull">Tela cheia</button>'+
+      '<button id="slRetry">Reconectar</button>'+
+    '</div>';
+
+  grid.parentNode.insertBefore(panel,grid);
+
+  var video = document.getElementById('slVideo');
+  var status = document.getElementById('slStatus');
+  var playBtn = document.getElementById('slPlay');
+  var audioBtn = document.getElementById('slAudio');
+  var hls = null;
+  var retryTimer = null;
+  var watchdog = null;
+  var generation = 0;
+  var pausedByUser = false;
+  var activeUrl = '';
+
+  video.muted = true;
+
+  function setStatus(text,color){
+    status.textContent = text;
+    status.style.color = color || '#ffb0b0';
+  }
+
+  function stop(){
+    generation++;
+    clearTimeout(retryTimer);
+    clearTimeout(watchdog);
+    if(hls){
+      hls.destroy();
+      hls = null;
+    }
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    video.style.visibility = 'hidden';
+  }
+
+  function offline(){
+    stop();
+    setStatus('AGUARDANDO TRANSMISSAO');
+    if(!pausedByUser && !document.hidden){
+      retryTimer = setTimeout(connect,20000);
+    }
+  }
+
+  function getUrl(){
+    var manual = '';
+
+    try {
+      manual = localStorage.getItem('stanleyLiveManual') || '';
+    }catch(e){}
+
+    if(manual){
+      return Promise.resolve(manual);
+    }
+
+    return fetch('live.json?t='+Date.now(),{
+      cache:'no-store'
+    }).then(function(r){
+      if(!r.ok) throw Error('HTTP');
+      return r.json();
+    }).then(function(data){
+      return data.url;
+    });
+  }
+
+  function play(){
+    var p = video.play();
+
+    if(p && p.catch){
+      p.catch(function(){
+        setStatus('PRESSIONE REPRODUZIR');
+      });
+    }
+  }
+
+  function connect(){
+    stop();
+
+    if(document.hidden || pausedByUser) return;
+
+    var current = generation;
+
+    setStatus('CONECTANDO...');
+
+    watchdog = setTimeout(function(){
+      if(current === generation) offline();
+    },25000);
+
+    getUrl().then(function(url){
+
+      if(current !== generation) return;
+
+      var parsed = new URL(url);
+
+      if(parsed.protocol !== 'https:'){
+        throw Error('HTTPS necessario');
+      }
+
+      activeUrl = parsed.href;
+
+      if(!/\.m3u8$/i.test(parsed.pathname)){
+        parsed.pathname =
+          parsed.pathname.replace(/\/+$/,'')+
+          '/index.m3u8';
+      }
+
+      var source = parsed.href;
+
+      if(video.canPlayType('application/vnd.apple.mpegurl')){
+        video.src = source;
+        play();
+
+      }else if(window.Hls && Hls.isSupported()){
+
+        hls = new Hls({
+          lowLatencyMode:true,
+          maxBufferLength:10,
+          maxMaxBufferLength:20,
+          liveSyncDurationCount:3,
+          enableWorker:true
+        });
+
+        hls.attachMedia(video);
+        hls.loadSource(source);
+
+        hls.on(Hls.Events.MANIFEST_PARSED,function(){
+          if(current === generation) play();
+        });
+
+        hls.on(Hls.Events.ERROR,function(event,data){
+          if(current === generation && data.fatal){
+            offline();
+          }
+        });
+
+      }else{
+        throw Error('Player incompativel');
+      }
+
+    }).catch(function(){
+      if(current === generation) offline();
+    });
+  }
+
+  video.addEventListener('playing',function(){
+    clearTimeout(watchdog);
+    video.style.visibility = 'visible';
+    setStatus('● AO VIVO','#43e6a0');
+    playBtn.textContent = 'Pausar';
+  });
+
+  video.addEventListener('waiting',function(){
+    if(pausedByUser) return;
+    setStatus('CARREGANDO...');
+    clearTimeout(watchdog);
+    watchdog = setTimeout(offline,25000);
+  });
+
+  video.addEventListener('error',function(){
+    if(video.getAttribute('src') && !pausedByUser){
+      offline();
+    }
+  });
+
+  playBtn.onclick = function(){
+    if(!video.paused){
+      pausedByUser = true;
+      stop();
+      playBtn.textContent = 'Reproduzir';
+      setStatus('PAUSADO');
+    }else{
+      pausedByUser = false;
+      if(video.getAttribute('src') || hls){
+        play();
+      }else{
+        connect();
+      }
+    }
+  };
+
+  audioBtn.onclick = function(){
+    video.muted = !video.muted;
+    audioBtn.textContent = video.muted ?
+      'Ativar som' : 'Silenciar';
+  };
+
+  document.getElementById('slRetry').onclick = function(){
+    pausedByUser = false;
+    connect();
+  };
+
+  document.getElementById('slFull').onclick = function(){
+    try{
+      if(video.webkitEnterFullscreen){
+        video.webkitEnterFullscreen();
+      }else if(video.requestFullscreen){
+        video.requestFullscreen();
+      }else if(video.webkitRequestFullscreen){
+        video.webkitRequestFullscreen();
+      }else if(activeUrl){
+        window.location.href = activeUrl;
+      }
+    }catch(e){}
+  };
+
+  document.getElementById('saveBtn')
+    .addEventListener('click',function(){
+      setTimeout(function(){
+        pausedByUser = false;
+        connect();
+      },300);
+    });
+
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){
+      stop();
+    }else if(!pausedByUser){
+      connect();
+    }
+  });
+
+  window.addEventListener('pagehide',stop);
+
+  window.addEventListener('pageshow',function(e){
+    if(e.persisted && !pausedByUser) connect();
+  });
+
+  document.addEventListener('keydown',function(e){
+    var backdrop = document.getElementById('backdrop');
+
+    if(backdrop && backdrop.classList.contains('open')) return;
+
+    var apps = Array.prototype.slice.call(
+      grid.querySelectorAll('.hero:not(.live)')
+    );
+
+    var controls = Array.prototype.slice.call(
+      panel.querySelectorAll('button')
+    );
+
+    var current = document.activeElement;
+    var ai = apps.indexOf(current);
+    var ci = controls.indexOf(current);
+    var target = null;
+    var gear = document.querySelector('.gear');
+
+    if(ci >= 0){
+      if(e.key === 'ArrowLeft'){
+        target = controls[Math.max(0,ci-1)];
+      }
+      if(e.key === 'ArrowRight'){
+        target = controls[Math.min(controls.length-1,ci+1)];
+      }
+      if(e.key === 'ArrowDown') target = apps[0];
+      if(e.key === 'ArrowUp') target = gear;
+    }else if(ai >= 0){
+      if(e.key === 'ArrowUp'){
+        target = window.innerWidth <= 680 && ai >= 2 ?
+          apps[ai-2] : controls[0];
+      }
+      if(e.key === 'ArrowDown' &&
+         window.innerWidth <= 680 && ai < 2){
+        target = apps[ai+2];
+      }
+      if(e.key === 'ArrowLeft'){
+        target = apps[Math.max(0,ai-1)];
+      }
+      if(e.key === 'ArrowRight'){
+        target = apps[Math.min(apps.length-1,ai+1)];
+      }
+    }else if(current === gear && e.key === 'ArrowDown'){
+      target = controls[0];
+    }
+
+    if(target){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      target.focus();
+    }
+  },true);
+
+  document.title = 'STANLEY HUB V4.0';
+
+  var footer = document.querySelector('footer span:last-child');
+  if(footer) footer.textContent = 'STANLEY HUB V4.0';
+
+  connect();
+
+})();
+</script>
+
 </body>
 </html>
