@@ -801,5 +801,328 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
 })();
 </script>
 
+<style>
+#stanleyLivePanel {
+  position: relative;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 16px;
+  background: #000;
+  overflow: hidden;
+  margin-bottom: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.45);
+}
+
+#stanleyLivePanel .sl-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  padding: 14px;
+  background: linear-gradient(
+    180deg,rgba(0,0,0,.85),transparent
+  );
+  flex-direction: row-reverse;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+
+#stanleyLivePanel .sl-header strong {
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-shadow: 0 2px 5px #000;
+}
+
+#slStatus {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: rgba(0,0,0,.75);
+  color: #fff !important;
+}
+
+#slStatus.is-live {
+  background: #df1531;
+  color: #fff !important;
+}
+
+#slStatus.is-live:before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #fff;
+  animation: slPulse 1.8s infinite;
+}
+
+@keyframes slPulse {
+  50% {opacity:.35}
+}
+
+#stanleyLivePanel .sl-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 25px 12px 10px;
+  gap: 8px;
+  background: linear-gradient(
+    0deg,rgba(0,0,0,.95),transparent
+  );
+  transition: opacity .3s;
+}
+
+#stanleyLivePanel .sl-controls button {
+  width: 42px;
+  height: 42px;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0;
+  transition: background .2s,transform .2s;
+}
+
+#stanleyLivePanel .sl-controls button svg {
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+#stanleyLivePanel .sl-controls button:hover,
+#stanleyLivePanel .sl-controls button:focus {
+  background: rgba(255,255,255,.2);
+  border-color: rgba(255,255,255,.7);
+  outline: none;
+  transform: scale(1.08);
+}
+
+#slPlay {order:1}
+#slAudio {order:2}
+#slRetry {order:3}
+#slLiveLabel {order:4}
+#slFull {order:5}
+
+#slLiveLabel {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #ddd;
+}
+
+#slLiveLabel.active {
+  color: #ff344f;
+}
+
+#stanleyLivePanel.sl-clean .sl-controls,
+#stanleyLivePanel.sl-clean .sl-header {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#stanleyLivePanel .sl-screen {
+  border-radius: 0;
+}
+
+#slAppsTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 15px 0 12px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+#slAppsTitle small {
+  font-size: 11px;
+  color: #98a4b7;
+  font-weight: 400;
+}
+
+@media(max-width:680px) {
+  #stanleyLivePanel .sl-controls {
+    gap: 3px;
+    padding: 22px 8px 7px;
+  }
+
+  #stanleyLivePanel .sl-controls button {
+    width: 38px;
+    height: 38px;
+  }
+}
+</style>
+
+<script>
+(function(){
+  'use strict';
+
+  var panel = document.getElementById('stanleyLivePanel');
+  var video = document.getElementById('slVideo');
+  var grid = document.querySelector('.main-grid');
+
+  if(!panel || !video || !grid) return;
+  if(document.getElementById('slAppsTitle')) return;
+
+  var play = document.getElementById('slPlay');
+  var audio = document.getElementById('slAudio');
+  var retry = document.getElementById('slRetry');
+  var full = document.getElementById('slFull');
+  var status = document.getElementById('slStatus');
+  var controls = panel.querySelector('.sl-controls');
+
+  var timer = null;
+  var playing = false;
+
+  var icons = {
+    play:'<path d="M8 5L20 12L8 19Z" fill="currentColor" stroke="none"/>',
+
+    pause:'<rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>',
+
+    volume:'<path d="M3 9H7L12 5V19L7 15H3Z"/><path d="M16 8Q20 12 16 16M19 5Q25 12 19 19"/>',
+
+    muted:'<path d="M3 9H7L12 5V19L7 15H3Z"/><path d="M16 9L22 15M22 9L16 15"/>',
+
+    retry:'<path d="M20 10A8 8 0 1 0 20 16"/><path d="M20 3V10H13"/>',
+
+    full:'<path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>'
+  };
+
+  function icon(name){
+    return '<svg viewBox="0 0 24 24" '+
+      'fill="none" stroke="currentColor" '+
+      'stroke-width="1.8" stroke-linecap="round" '+
+      'stroke-linejoin="round" aria-hidden="true">'+
+      icons[name]+'</svg>';
+  }
+
+  function paint(button,name,label){
+    var markup = icon(name);
+
+    if(button.innerHTML !== markup){
+      button.innerHTML = markup;
+    }
+
+    button.title = label;
+    button.setAttribute('aria-label',label);
+  }
+
+  var liveLabel = document.createElement('span');
+  liveLabel.id = 'slLiveLabel';
+  liveLabel.textContent = 'STANLEY LIVE';
+  controls.appendChild(liveLabel);
+
+  var heading = document.createElement('div');
+  heading.id = 'slAppsTitle';
+  heading.innerHTML =
+    '<span>Meus aplicativos</span>'+
+    '<small>4 aplicativos</small>';
+
+  grid.parentNode.insertBefore(heading,grid);
+
+  function updateIcons(){
+    paint(
+      play,
+      video.paused ? 'play' : 'pause',
+      video.paused ? 'Reproduzir' : 'Pausar'
+    );
+
+    paint(
+      audio,
+      video.muted ? 'muted' : 'volume',
+      video.muted ? 'Ativar som' : 'Silenciar'
+    );
+
+    paint(retry,'retry','Reconectar');
+    paint(full,'full','Tela cheia');
+
+    var live = playing &&
+      !video.paused &&
+      !video.ended;
+
+    status.classList.toggle('is-live',live);
+    liveLabel.classList.toggle('active',live);
+
+    liveLabel.textContent = live ?
+      'LIVE' : 'STANLEY LIVE';
+  }
+
+  function showControls(){
+    panel.classList.remove('sl-clean');
+    clearTimeout(timer);
+
+    if(playing && !video.paused){
+      timer = setTimeout(function(){
+        if(!controls.contains(document.activeElement)){
+          panel.classList.add('sl-clean');
+        }
+      },4000);
+    }
+  }
+
+  video.addEventListener('playing',function(){
+    playing = true;
+    updateIcons();
+    showControls();
+  });
+
+  ['pause','waiting','ended','error','emptied']
+    .forEach(function(event){
+      video.addEventListener(event,function(){
+        playing = false;
+        updateIcons();
+        showControls();
+      });
+    });
+
+  video.addEventListener('volumechange',updateIcons);
+
+  panel.addEventListener('mousemove',showControls);
+  panel.addEventListener('touchstart',showControls);
+  panel.addEventListener('focusin',showControls);
+  panel.addEventListener('focusout',showControls);
+  panel.addEventListener('click',showControls);
+
+  document.addEventListener('keydown',function(){
+    showControls();
+  },true);
+
+  new MutationObserver(updateIcons).observe(play,{
+    childList:true
+  });
+
+  new MutationObserver(updateIcons).observe(audio,{
+    childList:true
+  });
+
+  updateIcons();
+  showControls();
+
+  document.title = 'STANLEY HUB V4.1';
+
+  var footer = document.querySelector(
+    'footer span:last-child'
+  );
+
+  if(footer){
+    footer.textContent = 'STANLEY HUB V4.1';
+  }
+
+})();
+</script>
+
 </body>
 </html>
