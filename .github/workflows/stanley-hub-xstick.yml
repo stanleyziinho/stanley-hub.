@@ -1,4 +1,4 @@
-name: STANLEY HUB - APK XSTICK
+e: STANLEY HUB - APK XSTICK
 on:
   push:
     paths:
@@ -32,11 +32,11 @@ jobs:
           mkdir -p build/classes build/dex build/res/drawable
           cat > build/AndroidManifest.xml <<'XML'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-              package="com.stanley.hub.xstick.v11" android:versionCode="2" android:versionName="1.1">
+              package="com.stanley.hub.xstick.v12" android:versionCode="3" android:versionName="1.2">
               <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28"/>
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
-              <application android:label="STANLEY HUB V1.1" android:icon="@drawable/logo"
+              <application android:label="STANLEY HUB V1.2" android:icon="@drawable/logo"
                   android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:allowBackup="false">
                   <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">
                       <intent-filter>
@@ -60,7 +60,7 @@ jobs:
           </vector>
           XML
           cat > build/MainActivity.java <<'JAVA'
-          package com.stanley.hub.xstick.v11;
+          package com.stanley.hub.xstick.v12;
           import android.app.*;
           import android.os.Bundle;
           import android.content.*;
@@ -76,7 +76,8 @@ jobs:
           public class MainActivity extends Activity {
             private static final String HUB = "https://stanleyziinho.github.io/stanley-hub./";
             private WebView web;
-            private Button appButton;
+            private LinearLayout mainLayout, strip, cards;
+            private View firstCard;
             private final ArrayList<String> pins = new ArrayList<>();
             private FrameLayout frame;
             private View video;
@@ -89,11 +90,15 @@ jobs:
               getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
               frame = new FrameLayout(this);
               setContentView(frame);
+              mainLayout=new LinearLayout(this); mainLayout.setOrientation(LinearLayout.VERTICAL);
+              mainLayout.setBackgroundColor(0xff061331);
+              frame.addView(mainLayout,new FrameLayout.LayoutParams(-1,-1));
               fullscreen();
               loadPins();
               try {
                 web = new WebView(this);
-                frame.addView(web, new FrameLayout.LayoutParams(-1,-1));
+                web.setId(View.generateViewId());
+                mainLayout.addView(web,new LinearLayout.LayoutParams(-1,0,1f));
                 WebSettings s = web.getSettings();
                 s.setJavaScriptEnabled(true);
                 s.setDomStorageEnabled(true);
@@ -109,6 +114,10 @@ jobs:
                   @Override public boolean shouldOverrideUrlLoading(WebView w, String url) {
                     return !(url.startsWith("https://") || url.startsWith("http://"));
                   }
+                  @Override public void onPageFinished(WebView w,String url) {
+                    super.onPageFinished(w,url);
+                    updateStripVisibility(url);
+                  }
                   @Override public void onReceivedError(WebView w,int code,String desc,String url) {
                     if (HUB.equals(url) && !isFinishing()) options();
                   }
@@ -116,8 +125,7 @@ jobs:
                 web.setWebChromeClient(new WebChromeClient() {
                   @Override public void onShowCustomView(View v, CustomViewCallback cb) {
                     if(video != null) { cb.onCustomViewHidden(); return; }
-                    video=v; videoCallback=cb; web.setVisibility(View.GONE);
-                    if(appButton!=null) appButton.setVisibility(View.GONE);
+                    video=v; videoCallback=cb; mainLayout.setVisibility(View.GONE);
                     frame.addView(v,new FrameLayout.LayoutParams(-1,-1)); fullscreen();
                   }
                   @Override public void onHideCustomView() { closeVideo(); }
@@ -126,17 +134,17 @@ jobs:
                 web.requestFocus();
                 web.loadUrl(HUB);
               } catch (RuntimeException e) { options(); }
-              installAppButton();
+              installCards();
             }
             @Override public void onWindowFocusChanged(boolean focus) {
               super.onWindowFocusChanged(focus); if(focus) fullscreen();
             }
             private void closeVideo() {
               if(video==null) return;
-              frame.removeView(video); video=null; web.setVisibility(View.VISIBLE);
+              frame.removeView(video); video=null; mainLayout.setVisibility(View.VISIBLE);
               if(videoCallback!=null) videoCallback.onCustomViewHidden();
               videoCallback=null;
-              if(appButton!=null) appButton.setVisibility(View.VISIBLE);
+              updateStripVisibility(web==null?HUB:web.getUrl());
               fullscreen();
             }
             private void openBrowser(String url) {
@@ -150,24 +158,107 @@ jobs:
               shape.setColor(color); shape.setCornerRadius(dp(12));
               shape.setStroke(dp(2),stroke); return shape;
             }
-            private void installAppButton() {
-              appButton=new Button(this);
-              appButton.setText("Meus apps");
-              appButton.setAllCaps(false);
-              appButton.setTextColor(Color.WHITE);
-              appButton.setTextSize(16);
-              appButton.setContentDescription("Meus aplicativos e atalhos Android");
-              appButton.setFocusable(true);
-              StateListDrawable states=new StateListDrawable();
-              states.addState(new int[]{android.R.attr.state_focused},rounded(0xff1468d4,0xff8ceaff));
-              states.addState(new int[]{android.R.attr.state_pressed},rounded(0xff1468d4,0xffffffff));
-              states.addState(new int[]{},rounded(0xff12345d,0xff4aa9eb));
-              appButton.setBackground(states);
-              FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(dp(142),dp(52),Gravity.BOTTOM|Gravity.RIGHT);
-              lp.setMargins(dp(16),dp(16),dp(18),dp(18));
-              frame.addView(appButton,lp);
-              appButton.setOnClickListener(v->showPins());
+            private void updateStripVisibility(String url) {
+              if(strip==null) return;
+              boolean home=url==null || url.equals("about:blank");
+              if(url!=null) {
+                Uri u=Uri.parse(url);
+                if("https".equals(u.getScheme()) && "stanleyziinho.github.io".equalsIgnoreCase(u.getHost())) {
+                  String path=u.getPath();
+                  home=path!=null && (path.equals("/stanley-hub./") || path.equals("/stanley-hub./index.html"));
+                }
+              }
+              strip.setVisibility(home?View.VISIBLE:View.GONE);
+            }
+            private void installCards() {
+              strip=new LinearLayout(this);
+              strip.setOrientation(LinearLayout.VERTICAL);
+              strip.setBackgroundColor(0xff0a1d40);
+              strip.setPadding(dp(18),dp(7),dp(18),dp(8));
+              TextView title=new TextView(this);
+              title.setText("Aplicativos do aparelho");
+              title.setTextSize(14);
+              title.setTextColor(0xffb9dcff);
+              title.setTypeface(null,android.graphics.Typeface.BOLD);
+              strip.addView(title,new LinearLayout.LayoutParams(-1,dp(22)));
+              HorizontalScrollView scroll=new HorizontalScrollView(this);
+              scroll.setHorizontalScrollBarEnabled(false);
+              scroll.setFillViewport(false);
+              scroll.setFocusable(false);
+              cards=new LinearLayout(this);
+              cards.setOrientation(LinearLayout.HORIZONTAL);
+              cards.setGravity(Gravity.CENTER_VERTICAL);
+              scroll.addView(cards,new FrameLayout.LayoutParams(-2,-1));
+              strip.addView(scroll,new LinearLayout.LayoutParams(-1,dp(91)));
+              mainLayout.addView(strip,new LinearLayout.LayoutParams(-1,-2));
+              refreshCards();
+              updateStripVisibility(web==null?HUB:web.getUrl());
               if(web!=null) web.requestFocus();
+            }
+            private LinearLayout makeCard(String name,Drawable icon,String symbol,Runnable click) {
+              LinearLayout card=new LinearLayout(this);
+              card.setId(View.generateViewId());
+              card.setGravity(Gravity.CENTER);
+              card.setOrientation(LinearLayout.VERTICAL);
+              card.setPadding(dp(4),dp(5),dp(4),dp(5));
+              card.setFocusable(true);
+              card.setClickable(true);
+              card.setContentDescription(name);
+              StateListDrawable states=new StateListDrawable();
+              states.addState(new int[]{android.R.attr.state_focused},rounded(0xff145ba8,0xff9eeeff));
+              states.addState(new int[]{android.R.attr.state_pressed},rounded(0xff145ba8,0xffffffff));
+              states.addState(new int[]{},rounded(0xff142c55,0xff315685));
+              card.setBackground(states);
+              if(icon!=null) {
+                ImageView image=new ImageView(this);
+                image.setImageDrawable(icon);
+                image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                card.addView(image,new LinearLayout.LayoutParams(dp(42),dp(42)));
+              } else {
+                TextView sign=new TextView(this); sign.setText(symbol); sign.setGravity(Gravity.CENTER); sign.setTextSize(30); sign.setTextColor(0xff8be4ff);
+                card.addView(sign,new LinearLayout.LayoutParams(dp(42),dp(42)));
+              }
+              TextView label=new TextView(this);
+              label.setText(name);
+              label.setTextSize(13);
+              label.setTextColor(Color.WHITE);
+              label.setGravity(Gravity.CENTER);
+              label.setMaxLines(1);
+              label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+              card.addView(label,new LinearLayout.LayoutParams(-1,dp(24)));
+              LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(dp(128),dp(83));
+              params.setMargins(0,0,dp(10),0);
+              cards.addView(card,params);
+              card.setOnClickListener(v->click.run());
+              if(web!=null) card.setNextFocusUpId(web.getId());
+              return card;
+            }
+            private void refreshCards() {
+              if(cards==null) return;
+              View focus=getCurrentFocus();
+              Object oldTag=focus==null?null:focus.getTag();
+              cards.removeAllViews(); firstCard=null;
+              for(ResolveInfo r:pinnedApps()) {
+                Drawable icon=null; try{icon=r.loadIcon(getPackageManager());}catch(Exception ignored){}
+                LinearLayout card=makeCard(appLabel(r),icon,"",()->launchApp(r));
+                card.setTag(pkg(r));
+                card.setOnLongClickListener(v->{showManage();return true;});
+                if(firstCard==null) firstCard=card;
+              }
+              LinearLayout add=makeCard("Adicionar",null,"+",()->showAdd()); add.setTag("add-card");
+              if(firstCard==null) firstCard=add;
+              LinearLayout manage=makeCard("Organizar",null,"=",()->showManage()); manage.setTag("manage-card");
+              for(int i=0;i<cards.getChildCount();i++) {
+                View child=cards.getChildAt(i);
+                if(i>0) child.setNextFocusLeftId(cards.getChildAt(i-1).getId());
+                if(i+1<cards.getChildCount()) child.setNextFocusRightId(cards.getChildAt(i+1).getId());
+                if(oldTag!=null&&oldTag.equals(child.getTag())) child.requestFocus();
+              }
+              if(web!=null&&firstCard!=null) web.setNextFocusDownId(firstCard.getId());
+            }
+            @Override protected void onResume() {
+              super.onResume();
+              refreshCards();
             }
             private void loadPins() {
               pins.clear();
@@ -181,6 +272,7 @@ jobs:
             private void savePins() {
               JSONArray arr=new JSONArray(); for(String p:pins) arr.put(p);
               getPreferences(MODE_PRIVATE).edit().putString("native_pins",arr.toString()).apply();
+              refreshCards();
             }
             private ArrayList<ResolveInfo> installed() {
               PackageManager pm=getPackageManager();
@@ -258,7 +350,7 @@ jobs:
                   ResolveInfo r=apps.get(i);
                   new AlertDialog.Builder(this).setTitle(appLabel(r))
                     .setItems(new String[]{pins.contains(pkg(r))?"Atalho ja adicionado":"Adicionar atalho","Abrir agora"},(dd,j)->{
-                      if(j==0) {if(!pins.contains(pkg(r))) {pins.add(pkg(r));savePins();} showPins();}
+                      if(j==0) {if(!pins.contains(pkg(r))) {pins.add(pkg(r));savePins();} if(firstCard!=null) firstCard.requestFocus();}
                       else launchApp(r);
                     }).setNegativeButton("Voltar",(dd,j)->showAdd()).show();
                 }).setNegativeButton("Voltar",(d,i)->showPins()).show();
@@ -294,7 +386,11 @@ jobs:
             }
             @Override public boolean dispatchKeyEvent(KeyEvent event) {
               if(event.getKeyCode()==KeyEvent.KEYCODE_MENU || event.getKeyCode()==KeyEvent.KEYCODE_F2) {
-                if(event.getAction()==KeyEvent.ACTION_UP) { if(video!=null) closeVideo(); showPins(); }
+                if(event.getAction()==KeyEvent.ACTION_UP) {
+                  if(video!=null) closeVideo();
+                  if(strip!=null && strip.getVisibility()==View.VISIBLE && firstCard!=null && !strip.hasFocus()) firstCard.requestFocus();
+                  else showPins();
+                }
                 return true;
               }
               return super.dispatchKeyEvent(event);
@@ -317,24 +413,22 @@ jobs:
           cd ../..
           "$BT/zipalign" -f 4 build/base.apk build/aligned.apk
           keytool -genkeypair -keystore build/test.jks -storepass android -keypass android -alias stanley -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=STANLEY HUB Test"
-          "$BT/apksigner" sign --ks build/test.jks --ks-pass pass:android --key-pass pass:android --ks-key-alias stanley --out STANLEY-HUB-XSTICK-V1.1.apk build/aligned.apk
-          "$BT/apksigner" verify --verbose STANLEY-HUB-XSTICK-V1.1.apk
-          "$BT/aapt" dump badging STANLEY-HUB-XSTICK-V1.1.apk
+          "$BT/apksigner" sign --ks build/test.jks --ks-pass pass:android --key-pass pass:android --ks-key-alias stanley --out STANLEY-HUB-XSTICK-V1.2.apk build/aligned.apk
+          "$BT/apksigner" verify --verbose STANLEY-HUB-XSTICK-V1.2.apk
+          "$BT/aapt" dump badging STANLEY-HUB-XSTICK-V1.2.apk
       - name: Guardar APK de teste
         uses: actions/upload-artifact@v4
         with:
-          name: STANLEY-HUB-XSTICK-V1.1
-          path: STANLEY-HUB-XSTICK-V1.1.apk
+          name: STANLEY-HUB-XSTICK-V1.2
+          path: STANLEY-HUB-XSTICK-V1.2.apk
       - name: Publicar APK de teste
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if gh release view xstick-v1.1 >/dev/null 2>&1; then
+          if gh release view xstick-v1.2 >/dev/null 2>&1; then
             echo "A versao inicial ja existe; preservando o APK e sua assinatura."
           else
-            gh release create xstick-v1.1 STANLEY-HUB-XSTICK-V1.1.apk --target "$GITHUB_SHA" --title "STANLEY HUB XSTICK V1.1 - Atalhos" --notes "Launcher Android com atalhos nativos, icones, organizacao e persistencia. Instalacao independente da V1.0. Assinatura de teste; futuras compilacoes podem exigir reinstalacao." --prerelease
+            gh release create xstick-v1.2 STANLEY-HUB-XSTICK-V1.2.apk --target "$GITHUB_SHA" --title "STANLEY HUB XSTICK V1.2 - Cards" --notes "Launcher Android com cards nativos abaixo da HUB, icones, organizacao e persistencia. Instalacao independente da V1.1. Assinatura de teste; futuras compilacoes podem exigir reinstalacao." --prerelease
           fi
-
-
 
