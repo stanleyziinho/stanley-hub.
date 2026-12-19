@@ -1,0 +1,175 @@
+name: STANLEY HUB - APK XSTICK
+on:
+  push:
+    paths:
+      - '.github/workflows/stanley-hub-xstick.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Preparar SDK Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Criar launcher Android independente
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/classes build/dex build/res/drawable
+          cat > build/AndroidManifest.xml <<'XML'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+              package="com.stanley.hub.xstick" android:versionCode="1" android:versionName="1.0">
+              <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28"/>
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+              <application android:label="STANLEY HUB" android:icon="@drawable/logo"
+                  android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:allowBackup="false">
+                  <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                          <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.HOME"/>
+                          <category android:name="android.intent.category.DEFAULT"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          XML
+          cat > build/res/drawable/logo.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+            <path android:fillColor="#123D9D" android:pathData="M0,0H96V96H0Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M70,20H35L22,33V50L34,61H60V66H22V78H65L74,66V53L62,41H37V34H70Z"/>
+          </vector>
+          XML
+          cat > build/MainActivity.java <<'JAVA'
+          package com.stanley.hub.xstick;
+          import android.app.*;
+          import android.os.Bundle;
+          import android.content.*;
+          import android.net.Uri;
+          import android.view.*;
+          import android.webkit.*;
+          import android.widget.*;
+          public class MainActivity extends Activity {
+            private static final String HUB = "https://stanleyziinho.github.io/stanley-hub./";
+            private WebView web;
+            private FrameLayout frame;
+            private View video;
+            private WebChromeClient.CustomViewCallback videoCallback;
+            private void fullscreen() {
+              getWindow().getDecorView().setSystemUiVisibility(5894);
+            }
+            @Override public void onCreate(Bundle state) {
+              super.onCreate(state);
+              getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+              frame = new FrameLayout(this);
+              setContentView(frame);
+              fullscreen();
+              try {
+                web = new WebView(this);
+                frame.addView(web, new FrameLayout.LayoutParams(-1,-1));
+                WebSettings s = web.getSettings();
+                s.setJavaScriptEnabled(true);
+                s.setDomStorageEnabled(true);
+                s.setAllowFileAccess(false);
+                s.setAllowContentAccess(false);
+                s.setMediaPlaybackRequiresUserGesture(true);
+                s.setUseWideViewPort(true);
+                s.setLoadWithOverviewMode(true);
+                s.setSupportMultipleWindows(false);
+                web.setFocusable(true);
+                web.setFocusableInTouchMode(true);
+                web.setWebViewClient(new WebViewClient() {
+                  @Override public boolean shouldOverrideUrlLoading(WebView w, String url) {
+                    return !(url.startsWith("https://") || url.startsWith("http://"));
+                  }
+                  @Override public void onReceivedError(WebView w,int code,String desc,String url) {
+                    if (HUB.equals(url) && !isFinishing()) options();
+                  }
+                });
+                web.setWebChromeClient(new WebChromeClient() {
+                  @Override public void onShowCustomView(View v, CustomViewCallback cb) {
+                    if(video != null) { cb.onCustomViewHidden(); return; }
+                    video=v; videoCallback=cb; web.setVisibility(View.GONE);
+                    frame.addView(v,new FrameLayout.LayoutParams(-1,-1)); fullscreen();
+                  }
+                  @Override public void onHideCustomView() { closeVideo(); }
+                });
+                web.setDownloadListener((url,agent,disposition,mime,length) -> openBrowser(url));
+                web.requestFocus();
+                web.loadUrl(HUB);
+              } catch (RuntimeException e) { options(); }
+            }
+            @Override public void onWindowFocusChanged(boolean focus) {
+              super.onWindowFocusChanged(focus); if(focus) fullscreen();
+            }
+            private void closeVideo() {
+              if(video==null) return;
+              frame.removeView(video); video=null; web.setVisibility(View.VISIBLE);
+              if(videoCallback!=null) videoCallback.onCustomViewHidden();
+              videoCallback=null; fullscreen();
+            }
+            private void openBrowser(String url) {
+              if(!url.startsWith("https://") && !url.startsWith("http://")) return;
+              try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+              catch(ActivityNotFoundException e) { Toast.makeText(this,"Navegador indisponivel",Toast.LENGTH_LONG).show(); }
+            }
+            private void options() {
+              new AlertDialog.Builder(this).setTitle("STANLEY HUB")
+                .setItems(new String[]{"Abrir no navegador original","Voltar para a HUB","Configuracoes do Android","Sair"}, (d,i)->{
+                  if(i==0) openBrowser(HUB);
+                  else if(i==1) { if(web!=null) web.loadUrl(HUB); else openBrowser(HUB); }
+                  else if(i==2) { try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(Exception e) { Toast.makeText(this,"Configuracoes indisponiveis",Toast.LENGTH_SHORT).show(); } }
+                  else finish();
+                }).show();
+            }
+            @Override public boolean onKeyDown(int key, KeyEvent event) {
+              if(key==KeyEvent.KEYCODE_MENU) { options(); return true; }
+              return super.onKeyDown(key,event);
+            }
+            @Override public void onBackPressed() {
+              if(video!=null) closeVideo();
+              else if(web!=null && web.canGoBack()) web.goBack();
+              else options();
+            }
+          }
+          JAVA
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          PLATFORM="$ANDROID_HOME/platforms/android-35/android.jar"
+          "$BT/aapt" package -f -M build/AndroidManifest.xml -S build/res -I "$PLATFORM" -F build/base.apk
+          javac -source 8 -target 8 -encoding UTF-8 -classpath "$PLATFORM" -d build/classes build/MainActivity.java
+          jar cf build/classes.jar -C build/classes .
+          "$BT/d8" --min-api 21 --lib "$PLATFORM" --output build/dex build/classes.jar
+          cd build/dex
+          "$BT/aapt" add ../base.apk classes.dex
+          cd ../..
+          "$BT/zipalign" -f 4 build/base.apk build/aligned.apk
+          keytool -genkeypair -keystore build/test.jks -storepass android -keypass android -alias stanley -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=STANLEY HUB Test"
+          "$BT/apksigner" sign --ks build/test.jks --ks-pass pass:android --key-pass pass:android --ks-key-alias stanley --out STANLEY-HUB-XSTICK-V1.0.apk build/aligned.apk
+          "$BT/apksigner" verify --verbose STANLEY-HUB-XSTICK-V1.0.apk
+          "$BT/aapt" dump badging STANLEY-HUB-XSTICK-V1.0.apk
+      - name: Guardar APK de teste
+        uses: actions/upload-artifact@v4
+        with:
+          name: STANLEY-HUB-XSTICK
+          path: STANLEY-HUB-XSTICK-V1.0.apk
+      - name: Publicar APK de teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view xstick-v1.0 >/dev/null 2>&1; then
+            echo "A versao inicial ja existe; preservando o APK e sua assinatura."
+          else
+            gh release create xstick-v1.0 STANLEY-HUB-XSTICK-V1.0.apk --target "$GITHUB_SHA" --title "STANLEY HUB XSTICK V1.0 - Teste" --notes "Launcher de teste Android 5.0 ou superior. Abre a STANLEY HUB online existente. Assinatura de teste; futuras compilacoes podem exigir reinstalacao. Compatibilidade XSTICK ainda nao validada." --prerelease
+          fi
+
