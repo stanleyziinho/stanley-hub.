@@ -32,11 +32,11 @@ jobs:
           mkdir -p build/classes build/dex build/res/drawable
           cat > build/AndroidManifest.xml <<'XML'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-              package="com.stanley.hub.xstick" android:versionCode="1" android:versionName="1.0">
+              package="com.stanley.hub.xstick.v11" android:versionCode="2" android:versionName="1.1">
               <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28"/>
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
-              <application android:label="STANLEY HUB" android:icon="@drawable/logo"
+              <application android:label="STANLEY HUB V1.1" android:icon="@drawable/logo"
                   android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:allowBackup="false">
                   <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">
                       <intent-filter>
@@ -60,10 +60,15 @@ jobs:
           </vector>
           XML
           cat > build/MainActivity.java <<'JAVA'
-          package com.stanley.hub.xstick;
+          package com.stanley.hub.xstick.v11;
           import android.app.*;
           import android.os.Bundle;
           import android.content.*;
+          import android.content.pm.*;
+          import android.graphics.Color;
+          import android.graphics.drawable.*;
+          import java.util.*;
+          import org.json.*;
           import android.net.Uri;
           import android.view.*;
           import android.webkit.*;
@@ -71,6 +76,8 @@ jobs:
           public class MainActivity extends Activity {
             private static final String HUB = "https://stanleyziinho.github.io/stanley-hub./";
             private WebView web;
+            private Button appButton;
+            private final ArrayList<String> pins = new ArrayList<>();
             private FrameLayout frame;
             private View video;
             private WebChromeClient.CustomViewCallback videoCallback;
@@ -83,6 +90,7 @@ jobs:
               frame = new FrameLayout(this);
               setContentView(frame);
               fullscreen();
+              loadPins();
               try {
                 web = new WebView(this);
                 frame.addView(web, new FrameLayout.LayoutParams(-1,-1));
@@ -109,6 +117,7 @@ jobs:
                   @Override public void onShowCustomView(View v, CustomViewCallback cb) {
                     if(video != null) { cb.onCustomViewHidden(); return; }
                     video=v; videoCallback=cb; web.setVisibility(View.GONE);
+                    if(appButton!=null) appButton.setVisibility(View.GONE);
                     frame.addView(v,new FrameLayout.LayoutParams(-1,-1)); fullscreen();
                   }
                   @Override public void onHideCustomView() { closeVideo(); }
@@ -117,6 +126,7 @@ jobs:
                 web.requestFocus();
                 web.loadUrl(HUB);
               } catch (RuntimeException e) { options(); }
+              installAppButton();
             }
             @Override public void onWindowFocusChanged(boolean focus) {
               super.onWindowFocusChanged(focus); if(focus) fullscreen();
@@ -125,25 +135,169 @@ jobs:
               if(video==null) return;
               frame.removeView(video); video=null; web.setVisibility(View.VISIBLE);
               if(videoCallback!=null) videoCallback.onCustomViewHidden();
-              videoCallback=null; fullscreen();
+              videoCallback=null;
+              if(appButton!=null) appButton.setVisibility(View.VISIBLE);
+              fullscreen();
             }
             private void openBrowser(String url) {
               if(!url.startsWith("https://") && !url.startsWith("http://")) return;
               try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
               catch(ActivityNotFoundException e) { Toast.makeText(this,"Navegador indisponivel",Toast.LENGTH_LONG).show(); }
             }
+            private int dp(int n) { return (int)(n*getResources().getDisplayMetrics().density+0.5f); }
+            private GradientDrawable rounded(int color, int stroke) {
+              GradientDrawable shape=new GradientDrawable();
+              shape.setColor(color); shape.setCornerRadius(dp(12));
+              shape.setStroke(dp(2),stroke); return shape;
+            }
+            private void installAppButton() {
+              appButton=new Button(this);
+              appButton.setText("Meus apps");
+              appButton.setAllCaps(false);
+              appButton.setTextColor(Color.WHITE);
+              appButton.setTextSize(16);
+              appButton.setContentDescription("Meus aplicativos e atalhos Android");
+              appButton.setFocusable(true);
+              StateListDrawable states=new StateListDrawable();
+              states.addState(new int[]{android.R.attr.state_focused},rounded(0xff1468d4,0xff8ceaff));
+              states.addState(new int[]{android.R.attr.state_pressed},rounded(0xff1468d4,0xffffffff));
+              states.addState(new int[]{},rounded(0xff12345d,0xff4aa9eb));
+              appButton.setBackground(states);
+              FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(dp(142),dp(52),Gravity.BOTTOM|Gravity.RIGHT);
+              lp.setMargins(dp(16),dp(16),dp(18),dp(18));
+              frame.addView(appButton,lp);
+              appButton.setOnClickListener(v->showPins());
+              if(web!=null) web.requestFocus();
+            }
+            private void loadPins() {
+              pins.clear();
+              try {
+                JSONArray arr=new JSONArray(getPreferences(MODE_PRIVATE).getString("native_pins","[]"));
+                for(int i=0;i<arr.length();i++) {
+                  String p=arr.optString(i,""); if(!p.isEmpty()&&!pins.contains(p)) pins.add(p);
+                }
+              } catch(JSONException ignored) {}
+            }
+            private void savePins() {
+              JSONArray arr=new JSONArray(); for(String p:pins) arr.put(p);
+              getPreferences(MODE_PRIVATE).edit().putString("native_pins",arr.toString()).apply();
+            }
+            private ArrayList<ResolveInfo> installed() {
+              PackageManager pm=getPackageManager();
+              LinkedHashMap<String,ResolveInfo> found=new LinkedHashMap<>();
+              String[] categories={Intent.CATEGORY_LEANBACK_LAUNCHER,Intent.CATEGORY_LAUNCHER};
+              for(String cat:categories) {
+                Intent query=new Intent(Intent.ACTION_MAIN).addCategory(cat);
+                for(ResolveInfo r:pm.queryIntentActivities(query,0)) {
+                  if(r.activityInfo==null || r.activityInfo.packageName.equals(getPackageName())) continue;
+                  String pkg=r.activityInfo.packageName;
+                  if(!found.containsKey(pkg)) found.put(pkg,r);
+                }
+              }
+              ArrayList<ResolveInfo> all=new ArrayList<>(found.values());
+              Collections.sort(all,(a,b)->appLabel(a).compareToIgnoreCase(appLabel(b)));
+              return all;
+            }
+            private String appLabel(ResolveInfo r) {
+              try { return r.loadLabel(getPackageManager()).toString(); }
+              catch(Exception e) { return r.activityInfo.packageName; }
+            }
+            private String pkg(ResolveInfo r) { return r.activityInfo.packageName; }
+            private ArrayList<ResolveInfo> pinnedApps() {
+              ArrayList<ResolveInfo> all=installed(), picked=new ArrayList<>();
+              for(String p:pins) for(ResolveInfo r:all) if(pkg(r).equals(p)) {picked.add(r);break;}
+              return picked;
+            }
+            private ListAdapter appList(final ArrayList<ResolveInfo> apps) {
+              return new BaseAdapter() {
+                public int getCount(){return apps.size();}
+                public Object getItem(int p){return apps.get(p);}
+                public long getItemId(int p){return p;}
+                public View getView(int p,View convert,android.view.ViewGroup parent) {
+                  ResolveInfo r=apps.get(p);
+                  TextView t=convert instanceof TextView?(TextView)convert:new TextView(MainActivity.this);
+                  t.setText(appLabel(r));
+                  t.setTextSize(18);
+                  t.setPadding(dp(18),dp(10),dp(18),dp(10));
+                  t.setGravity(Gravity.CENTER_VERTICAL);
+                  t.setMinHeight(dp(62));
+                  t.setCompoundDrawablePadding(dp(14));
+                  try {
+                    Drawable icon=r.loadIcon(getPackageManager());
+                    if(icon!=null) icon.setBounds(0,0,dp(42),dp(42));
+                    t.setCompoundDrawables(icon,null,null,null);
+                  } catch(Exception e) { t.setCompoundDrawables(null,null,null,null); }
+                  return t;
+                }
+              };
+            }
+            private void launchApp(ResolveInfo r) {
+              try {
+                Intent intent=new Intent(Intent.ACTION_MAIN);
+                intent.setComponent(new ComponentName(r.activityInfo.packageName,r.activityInfo.name));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+              } catch(Exception e) { Toast.makeText(this,"Este aplicativo nao pode ser aberto.",Toast.LENGTH_LONG).show(); }
+            }
+            private void showPins() {
+              ArrayList<ResolveInfo> apps=pinnedApps();
+              AlertDialog.Builder b=new AlertDialog.Builder(this).setTitle("Meus aplicativos ("+apps.size()+")");
+              if(apps.isEmpty()) b.setMessage("Selecione Adicionar para escolher um aplicativo instalado.");
+              else b.setAdapter(appList(apps),(d,i)->launchApp(apps.get(i)));
+              b.setPositiveButton("Adicionar",(d,i)->showAdd())
+               .setNeutralButton("Organizar",(d,i)->showManage())
+               .setNegativeButton("Fechar",null).show();
+            }
+            private void showAdd() {
+              ArrayList<ResolveInfo> apps=installed();
+              if(apps.isEmpty()) {
+                new AlertDialog.Builder(this).setTitle("Aplicativos instalados").setMessage("Nenhum aplicativo com icone de abertura foi encontrado.").setPositiveButton("Voltar",(d,i)->showPins()).show(); return;
+              }
+              new AlertDialog.Builder(this).setTitle("Escolher aplicativo")
+                .setAdapter(appList(apps),(d,i)->{
+                  ResolveInfo r=apps.get(i);
+                  new AlertDialog.Builder(this).setTitle(appLabel(r))
+                    .setItems(new String[]{pins.contains(pkg(r))?"Atalho ja adicionado":"Adicionar atalho","Abrir agora"},(dd,j)->{
+                      if(j==0) {if(!pins.contains(pkg(r))) {pins.add(pkg(r));savePins();} showPins();}
+                      else launchApp(r);
+                    }).setNegativeButton("Voltar",(dd,j)->showAdd()).show();
+                }).setNegativeButton("Voltar",(d,i)->showPins()).show();
+            }
+            private void showManage() {
+              ArrayList<ResolveInfo> apps=pinnedApps();
+              if(apps.isEmpty()) {showPins();return;}
+              new AlertDialog.Builder(this).setTitle("Organizar atalhos")
+                .setAdapter(appList(apps),(d,i)->{
+                  ResolveInfo r=apps.get(i);
+                  new AlertDialog.Builder(this).setTitle(appLabel(r))
+                    .setItems(new String[]{"Mover para cima","Mover para baixo","Remover atalho"},(dd,j)->{
+                      int pos=pins.indexOf(pkg(r));
+                      if(pos>=0) {
+                        if(j==0 && pos>0) Collections.swap(pins,pos,pos-1);
+                        else if(j==1 && pos<pins.size()-1) Collections.swap(pins,pos,pos+1);
+                        else if(j==2) pins.remove(pos);
+                        savePins();
+                      }
+                      showManage();
+                    }).setNegativeButton("Voltar",(dd,j)->showManage()).show();
+                }).setNegativeButton("Voltar",(d,i)->showPins()).show();
+            }
             private void options() {
               new AlertDialog.Builder(this).setTitle("STANLEY HUB")
-                .setItems(new String[]{"Abrir no navegador original","Voltar para a HUB","Configuracoes do Android","Sair"}, (d,i)->{
-                  if(i==0) openBrowser(HUB);
-                  else if(i==1) { if(web!=null) web.loadUrl(HUB); else openBrowser(HUB); }
-                  else if(i==2) { try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(Exception e) { Toast.makeText(this,"Configuracoes indisponiveis",Toast.LENGTH_SHORT).show(); } }
+                .setItems(new String[]{"Meus aplicativos e atalhos","Abrir no navegador original","Voltar para a HUB","Configuracoes do Android","Sair"}, (d,i)->{
+                  if(i==0) showPins();
+                  else if(i==1) openBrowser(HUB);
+                  else if(i==2) { if(web!=null) web.loadUrl(HUB); else openBrowser(HUB); }
+                  else if(i==3) { try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(Exception e) { Toast.makeText(this,"Configuracoes indisponiveis",Toast.LENGTH_SHORT).show(); } }
                   else finish();
                 }).show();
             }
-            @Override public boolean onKeyDown(int key, KeyEvent event) {
-              if(key==KeyEvent.KEYCODE_MENU) { options(); return true; }
-              return super.onKeyDown(key,event);
+            @Override public boolean dispatchKeyEvent(KeyEvent event) {
+              if(event.getKeyCode()==KeyEvent.KEYCODE_MENU || event.getKeyCode()==KeyEvent.KEYCODE_F2) {
+                if(event.getAction()==KeyEvent.ACTION_UP) { if(video!=null) closeVideo(); showPins(); }
+                return true;
+              }
+              return super.dispatchKeyEvent(event);
             }
             @Override public void onBackPressed() {
               if(video!=null) closeVideo();
@@ -163,23 +317,24 @@ jobs:
           cd ../..
           "$BT/zipalign" -f 4 build/base.apk build/aligned.apk
           keytool -genkeypair -keystore build/test.jks -storepass android -keypass android -alias stanley -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=STANLEY HUB Test"
-          "$BT/apksigner" sign --ks build/test.jks --ks-pass pass:android --key-pass pass:android --ks-key-alias stanley --out STANLEY-HUB-XSTICK-V1.0.apk build/aligned.apk
-          "$BT/apksigner" verify --verbose STANLEY-HUB-XSTICK-V1.0.apk
-          "$BT/aapt" dump badging STANLEY-HUB-XSTICK-V1.0.apk
+          "$BT/apksigner" sign --ks build/test.jks --ks-pass pass:android --key-pass pass:android --ks-key-alias stanley --out STANLEY-HUB-XSTICK-V1.1.apk build/aligned.apk
+          "$BT/apksigner" verify --verbose STANLEY-HUB-XSTICK-V1.1.apk
+          "$BT/aapt" dump badging STANLEY-HUB-XSTICK-V1.1.apk
       - name: Guardar APK de teste
         uses: actions/upload-artifact@v4
         with:
-          name: STANLEY-HUB-XSTICK
-          path: STANLEY-HUB-XSTICK-V1.0.apk
+          name: STANLEY-HUB-XSTICK-V1.1
+          path: STANLEY-HUB-XSTICK-V1.1.apk
       - name: Publicar APK de teste
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if gh release view xstick-v1.0 >/dev/null 2>&1; then
+          if gh release view xstick-v1.1 >/dev/null 2>&1; then
             echo "A versao inicial ja existe; preservando o APK e sua assinatura."
           else
-            gh release create xstick-v1.0 STANLEY-HUB-XSTICK-V1.0.apk --target "$GITHUB_SHA" --title "STANLEY HUB XSTICK V1.0 - Teste" --notes "Launcher de teste Android 5.0 ou superior. Abre a STANLEY HUB online existente. Assinatura de teste; futuras compilacoes podem exigir reinstalacao. Compatibilidade XSTICK ainda nao validada." --prerelease
+            gh release create xstick-v1.1 STANLEY-HUB-XSTICK-V1.1.apk --target "$GITHUB_SHA" --title "STANLEY HUB XSTICK V1.1 - Atalhos" --notes "Launcher Android com atalhos nativos, icones, organizacao e persistencia. Instalacao independente da V1.0. Assinatura de teste; futuras compilacoes podem exigir reinstalacao." --prerelease
           fi
+
 
 
