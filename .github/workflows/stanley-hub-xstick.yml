@@ -1,4 +1,4 @@
-e: STANLEY HUB - APK XSTICK
+name: STANLEY HUB - APK XSTICK
 on:
   push:
     paths:
@@ -431,4 +431,7 @@ jobs:
           else
             gh release create xstick-v1.2 STANLEY-HUB-XSTICK-V1.2.apk --target "$GITHUB_SHA" --title "STANLEY HUB XSTICK V1.2 - Cards" --notes "Launcher Android com cards nativos abaixo da HUB, icones, organizacao e persistencia. Instalacao independente da V1.1. Assinatura de teste; futuras compilacoes podem exigir reinstalacao." --prerelease
           fi
+
+
+
 
