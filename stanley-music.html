@@ -1,14 +1,24 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="strict-origin-when-cross-origin"><title>STANLEY MUSIC V1.2</title><style>
+<meta name="referrer" content="strict-origin-when-cross-origin"><title>STANLEY MUSIC V1.3</title><style>
 
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#173c35,#07131c 65%);color:#fff;font:16px Arial,sans-serif}main{max-width:1500px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}a,button,input{font:inherit}a,button{color:white;text-decoration:none;background:#183c40;border:1px solid #4a7776;border-radius:12px;padding:12px;cursor:pointer}h1,h2,p{margin:8px 0}.hero{min-height:150px;padding:24px;border-radius:20px;background:linear-gradient(90deg,#061710e8,#06171033),url('https://stanleyziinho.github.io/-futebol-livre/assets/images/Music.png') center/cover;border:1px solid #547b70;display:flex;flex-direction:column;justify-content:center}.hero p{color:#c6e9d6}form{display:flex;gap:10px;margin:20px 0}input{min-width:0;flex:1;padding:13px;background:#10252b;border:1px solid #547b70;border-radius:12px;color:white}form button{background:#b91d32}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:16px 0 24px}.card{display:block;padding:0;overflow:hidden;background:#112a30;border-radius:16px;transition:transform .18s,box-shadow .18s}.cover{display:block;position:relative;aspect-ratio:2/3;background:linear-gradient(135deg,#205c48,#101e30);overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover;display:block}.cover span{position:absolute;right:10px;bottom:10px;background:#071c18df;border-radius:50%;padding:10px}.card strong{display:block;padding:12px;text-align:center}.platforms{display:flex;gap:12px;flex-wrap:wrap}.spotify{background:#14783b}.youtube{background:#a91c2d}:focus{outline:3px solid #8fffd0;outline-offset:3px}.card:focus,.card:hover{transform:translateY(-5px) scale(1.025);box-shadow:0 0 22px #46e8a477;z-index:2}.note{color:#a7c5c2;font-size:13px;margin-top:20px}@media(min-width:1000px){.grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}}@media(max-width:600px){main{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:130px}header h2{font-size:18px}}
 
 [hidden]{display:none!important}.player{margin:18px 0 22px;padding:16px;border:1px solid #547b70;background:#0c2226;border-radius:18px}.player-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.player-head h2{font-size:20px}.player-body{display:flex;gap:18px;align-items:flex-start;margin-top:12px;flex-wrap:wrap}.video-wrap{position:relative;width:100%;max-width:880px;background:#000;border-radius:12px;overflow:hidden}.video-wrap:before{content:"";display:block;padding-top:56.25%}.video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}.player-info{flex:1;min-width:210px}.player-info p{color:#c6e9d6;line-height:1.4}.player-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.player-actions a,.player-actions button,.secondary{font-size:14px;padding:10px 12px}.card{width:100%;text-align:left}.card.active{border-color:#88ffda;box-shadow:0 0 14px #46e8a466}.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.result{display:flex;text-align:left;gap:10px;align-items:center;min-height:74px;padding:8px;background:#112a30;width:100%}.result img{width:94px;height:53px;object-fit:cover;border-radius:6px}.result strong,.result small{display:block}.result small{color:#b5d8d0;margin-top:4px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 16px}.panel{border:1px solid #547b70;border-radius:12px;padding:12px;margin:12px 0;background:#10252b}.panel p{color:#c6e9d6;font-size:14px;line-height:1.5}.panel form{margin:12px 0}.status{color:#c6e9d6;font-size:14px;line-height:1.5}.external{background:#a91c2d}.sub{font-size:13px;color:#a7c5c2}.card .cover:before{content:"";display:block;padding-top:150%}.card .cover img{position:absolute;inset:0;width:100%;height:100%}.card .cover{aspect-ratio:auto}.card .cover span{z-index:1}.cover{border-radius:14px 14px 0 0}.player iframe:focus{outline:3px solid #8fffd0;outline-offset:-3px}
 @media(min-width:1000px){.player-body{flex-wrap:nowrap}.video-wrap{width:65%}.player-info{flex:1}}@media(max-width:650px){.results{grid-template-columns:1fr}.player{padding:10px}.player-body{gap:8px}.video-wrap{max-width:none}.player-info{width:100%}.result img{width:100px}.toolbar button,.toolbar a{font-size:13px}}
+
+/* O texto usa a largura disponÃ­vel e nÃ£o quebra uma palavra em cada linha. */
+.result{min-width:0;align-items:center;overflow:hidden}
+.result img{flex:0 0 94px}
+.result>span{flex:1 1 auto;min-width:0}
+.result strong,.result small,.player-info p,.card strong,.player-head h2,.hero p{white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.4;hyphens:none}
+.player-info{min-width:0}.player-head h2{flex:1 1 230px;min-width:0}
+@media(min-width:651px) and (max-width:1050px){.results{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1051px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.cover{max-height:230px}}
+@media(max-width:650px){#search{flex-wrap:wrap}#search input{flex:1 1 100%}#search button{width:100%}.result img{width:100px;flex-basis:100px}.player-info{flex:1 1 100%}}
 </style></head><body><main>
 <header><h2>STANLEY MUSIC</h2><a href="./">&#8592; Voltar ao HUB</a></header>
-<section class="hero"><h1>Stanley Music</h1><p>MÃºsicas, artistas, clipes e playlists</p></section>
+<section class="hero"><h1>Stanley Music</h1><p>Clipes e seleÃ§Ãµes publicados em 2026</p></section>
 <form id="search"><input id="q" type="search" placeholder="Buscar mÃºsica, artista ou colar link do YouTube" required><button type="submit">Pesquisar / reproduzir</button></form>
 <div class="toolbar"><button id="apiToggle" class="secondary" type="button" aria-expanded="false">Configurar busca online</button><a id="ytSearch" class="secondary" href="https://www.youtube.com/" target="_blank" rel="noopener">Buscar no YouTube</a></div>
 <section id="apiPanel" class="panel" hidden>
@@ -21,22 +31,147 @@
 <p id="nowDetail"></p><div class="player-actions"><button type="button" id="screen">Tela cheia</button><a id="openExternal" class="external" href="https://www.youtube.com/" target="_blank" rel="noopener">Abrir no YouTube</a><button type="button" id="backCards">Voltar aos estilos</button></div>
 <p class="sub">Use os controles oficiais do YouTube. Alguns vÃ­deos podem bloquear reproduÃ§Ã£o incorporada; nesse caso, use o link oficial.</p></div></div></section>
 <section id="resultSection" hidden><h2 id="resultTitle">Resultados</h2><p id="resultStatus" class="status" aria-live="polite"></p><div id="results" class="results"></div></section>
-<h2 id="stylesTitle">Estilos musicais</h2><section class="grid" id="cards"></section>
+<h2 id="stylesTitle">Estilos musicais Â· 2026</h2><section class="grid" id="cards"></section>
 <h2>Plataformas</h2><div class="platforms"><a class="youtube" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Music</a><a class="spotify" href="https://open.spotify.com/" target="_blank" rel="noopener">Spotify</a></div>
-<p class="note">ReproduÃ§Ã£o pelo player oficial do YouTube. STANLEY MUSIC V1.2</p>
+<p class="note">ReproduÃ§Ã£o pelo player oficial do YouTube. STANLEY MUSIC V1.3</p>
 </main><script>
 (function(){
 'use strict';
 var base='https://stanleyziinho.github.io/-futebol-livre/assets/images/';
 var genres=[
- {name:'Sertanejo',img:'sertanejo-hits.png',items:[['6mTWYC20nHQ','As melhores de 2026 â Sertanejo','Filtr Brasil'],['aZRCuj_rKXo','Top Hits Sertanejo 2025','Filtr Brasil']]},
- {name:'Funk',img:'love-funk.png',items:[['BNbRMZfiB80','MonstrÃ£o â Hits do Funk 2024','Filtr Brasil']]},
- {name:'Pagode',img:'pagode.png',items:[['7UXb_xqsKwE','Pagode Todo Dia â Hits 2025','Filtr Brasil'],['PBMzCfgBSEA','Top Pagodes Antigos â RomÃ¢nticas','Filtr Brasil']]},
- {name:'Gospel',img:'musica-gospel.png',items:[['1xpehqVsucg','Sucessos inesquecÃ­veis da mÃºsica gospel','MK Music']]},
- {name:'Rap e Trap',img:'Trap .png',items:[['O1MbW5-qOPU','BRANDÃO85 â TRAPLIFE','30PRAUM'],['aq-DH4iwviE','MatuÃª â 333','30PRAUM']]},
- {name:'Pop',img:'pop.png',items:[['QF9N-v0udOo','Pop Internacional â SÃ³ as mais tocadas','Filtr Brasil'],['s7h-_heucak','Hits 2025 â As mais tocadas','Filtr Brasil']]},
- {name:'Rock',img:'rock.png',items:[['8yvldQ7T5hI','Os Melhores do Rock Nacional','Filtr Brasil'],['_5296lz3UxA','Rock Na Veia â As melhores','Filtr Brasil']]},
- {name:'EletrÃ´nica',img:'eletronica.png',items:[['9GGv9itgzyI','Best of 2025 â End of Year Mix','Spinninâ Records'],['uB0atUuFRtQ','Best of 2023 â End of Year Mix','Spinninâ Records']]}
+  {
+    "name": "Sertanejo",
+    "img": "sertanejo-hits.png",
+    "items": [
+      [
+        "A5vdK_kbjCU",
+        "Primavera â Jorge & Mateus",
+        "Jorge & Mateus Oficial"
+      ],
+      [
+        "_idnfGZdjmo",
+        "Gusttavo Lima 2026 â As melhores e mais tocadas",
+        "Gusttavo Lima Oficial"
+      ]
+    ]
+  },
+  {
+    "name": "Funk",
+    "img": "love-funk.png",
+    "items": [
+      [
+        "iOCkHFETspo",
+        "Ela Vai de Copo na MÃ£o â DJ NenÃª, MC Kevin e MC IG",
+        "GR6 Explode"
+      ],
+      [
+        "bLaXnPycXJ4",
+        "GR6 Freestyle Funk #1 â Corinthiana",
+        "Virgin Music Group"
+      ]
+    ]
+  },
+  {
+    "name": "Pagode",
+    "img": "pagode.png",
+    "items": [
+      [
+        "WNApXLjl6sM",
+        "Turma Canta Zeca Pagodinho (Ao Vivo) â Completo",
+        "Turma do Pagode"
+      ],
+      [
+        "BzY2APx5Yaw",
+        "Tchauzinho (Ao Vivo)",
+        "Turma do Pagode"
+      ],
+      [
+        "VZlerrDAKMU",
+        "Deixa Acontecer / Curtindo a Vida (Ao Vivo)",
+        "Turma do Pagode"
+      ]
+    ]
+  },
+  {
+    "name": "Gospel",
+    "img": "musica-gospel.png",
+    "items": [
+      [
+        "WmBXOJMGaME",
+        "Minha Raiz (Ao Vivo) â Gislaine e Mylena",
+        "MK Music"
+      ],
+      [
+        "VzSsBTOgbDw",
+        "GraÃ§as a Deus (Ao Vivo) â Eula Cris",
+        "MK Music"
+      ]
+    ]
+  },
+  {
+    "name": "Rap e Trap",
+    "img": "Trap .png",
+    "items": [
+      [
+        "QSU6uy7cx98",
+        "Mundo Fashion â Tz da Coronel feat. MatuÃª",
+        "Tz da Coronel"
+      ],
+      [
+        "N6zwSFGe6Ko",
+        "Trap Sujo â Flacko, Leal M4 e ioKa",
+        "Clipe oficial"
+      ]
+    ]
+  },
+  {
+    "name": "Pop",
+    "img": "pop.png",
+    "items": [
+      [
+        "T7LtL1tyomU",
+        "Pop (Official Lyric Video) â Harry Styles",
+        "Harry Styles"
+      ],
+      [
+        "78wrful9cVU",
+        "drop dead â Olivia Rodrigo",
+        "Olivia Rodrigo"
+      ]
+    ]
+  },
+  {
+    "name": "Rock",
+    "img": "rock.png",
+    "items": [
+      [
+        "Sf73y9GrJ4I",
+        "Freakinâ Out â Dexter and The Moonrocks",
+        "Dexter and The Moonrocks"
+      ],
+      [
+        "ox1Eemj8FDo",
+        "Rock Music â Charli xcx",
+        "Charli xcx"
+      ]
+    ]
+  },
+  {
+    "name": "EletrÃ´nica",
+    "img": "eletronica.png",
+    "items": [
+      [
+        "4-TWRDNutvk",
+        "Best of 2026 â End of Year Mix",
+        "Spinninâ Records"
+      ],
+      [
+        "yRS7-gbThJ4",
+        "Summer Mix 2026",
+        "Spinninâ Records"
+      ]
+    ]
+  }
 ];
 var $=function(id){return document.getElementById(id)};
 var grid=$('cards'), api='', selected=null, frame=null, sequence=0, lastCard=null, currentRequest=null;
@@ -86,7 +221,7 @@ function closePlayer(){
  if(lastCard){lastCard.focus();moveTo(lastCard)}else{$('q').focus()}
 }
 function allItems(){
- var out=[];genres.forEach(function(g){g.items.forEach(function(it){out.push({id:it[0],title:it[1],channel:it[2],genre:g.name})})});return out;
+ var out=[];genres.forEach(function(g){g.items.forEach(function(it){out.push({id:it[0],title:it[1],channel:it[2],genre:g.name,year:2026})})});return out;
 }
 function showResults(items,title,status){
  $('resultSection').hidden=false;$('resultTitle').textContent=title;$('resultStatus').textContent=status||'';
@@ -94,7 +229,7 @@ function showResults(items,title,status){
  items.forEach(function(item){
   var b=document.createElement('button');b.type='button';b.className='result';
   var img=document.createElement('img');img.alt='';img.src='https://i.ytimg.com/vi/'+item.id+'/mqdefault.jpg';img.onerror=function(){this.style.display='none'};
-  var wrap=document.createElement('span');var name=document.createElement('strong');name.textContent=item.title;var small=document.createElement('small');small.textContent=item.channel||'YouTube';wrap.appendChild(name);wrap.appendChild(small);b.appendChild(img);b.appendChild(wrap);
+  var wrap=document.createElement('span');var name=document.createElement('strong');name.textContent=item.title;var small=document.createElement('small');small.textContent=(item.channel||'YouTube')+(item.year?' Â· '+item.year:'');wrap.appendChild(name);wrap.appendChild(small);b.appendChild(img);b.appendChild(wrap);
   b.onclick=function(){lastCard=b;play({video:item.id},item.title,item.channel||'YouTube')};box.appendChild(b);
  });
 }
@@ -102,8 +237,8 @@ function showGenre(g,card){
  lastCard=card;selected=g.name;
  var nodes=grid.querySelectorAll('button');for(var i=0;i<nodes.length;i++){nodes[i].className='card'+(nodes[i]===card?' active':'');nodes[i].setAttribute('aria-pressed',nodes[i]===card?'true':'false')}
  sequence++;if(currentRequest){currentRequest.abort();currentRequest=null}
- var items=g.items.map(function(it){return {id:it[0],title:it[1],channel:it[2],genre:g.name}});
- showResults(items,g.name,'SeleÃ§Ãµes do gÃªnero. Escolha outra coletÃ¢nea abaixo.');
+ var items=g.items.map(function(it){return {id:it[0],title:it[1],channel:it[2],genre:g.name,year:2026}});
+ showResults(items,g.name,'SeleÃ§Ãµes publicadas em 2026. Escolha outra mÃºsica ou coletÃ¢nea abaixo.');
  play({video:items[0].id,queue:items.slice(1).map(function(it){return it.id})},g.name,items[0].title+' Â· '+items[0].channel);
 }
 genres.forEach(function(g){
@@ -117,15 +252,15 @@ function search(value){
  sequence++;var token=sequence;if(currentRequest){currentRequest.abort();currentRequest=null}
  $('ytSearch').href=yt(q);var link=parseLink(q);
  if(link){lastCard=null;play(link,link.list?'Playlist do YouTube':'VÃ­deo do YouTube','Link informado');return}
- var term=plain(q),items=allItems().filter(function(it){return plain(it.title+' '+it.channel+' '+it.genre).indexOf(term)>=0});
+ var term=plain(q),items=allItems().filter(function(it){return plain(it.title+' '+it.channel+' '+it.genre+' '+it.year).indexOf(term)>=0});
  showResults(items,'Resultados de pesquisa',api?'Buscando tambÃ©m no YouTubeâ¦':(items.length?'Resultados do catÃ¡logo integrado.':'NÃ£o encontramos no catÃ¡logo. Ative a busca online ou cole o link de um vÃ­deo ou playlist.'));
  moveTo($('resultSection'));
  if(!api){if(items.length&&$('results').firstChild)$('results').firstChild.focus();return}
- var xhr=new XMLHttpRequest();currentRequest=xhr;var endpoint='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&videoCategoryId=10&maxResults=15&regionCode=BR&relevanceLanguage=pt&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(api);
+ var xhr=new XMLHttpRequest();currentRequest=xhr;var endpoint='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&videoCategoryId=10&publishedAfter=2026-01-01T00%3A00%3A00Z&order=date&maxResults=15&regionCode=BR&relevanceLanguage=pt&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(api);
  xhr.open('GET',endpoint,true);xhr.timeout=12000;
  function failed(){if(token!==sequence)return;currentRequest=null;$('resultStatus').textContent='Busca online indisponÃ­vel. Verifique a chave e a cota da API; os resultados locais continuam disponÃ­veis.'}
  xhr.onerror=failed;xhr.ontimeout=failed;
- xhr.onload=function(){if(token!==sequence)return;currentRequest=null;if(xhr.status!==200){failed();return}try{var payload=JSON.parse(xhr.responseText),found=(payload.items||[]).filter(function(a){return a.id&&videoId(a.id.videoId)}).map(function(a){return {id:a.id.videoId,title:a.snippet.title,channel:a.snippet.channelTitle}});showResults(found.length?found:items,'Resultados de pesquisa',found.length?'Resultados do YouTube â selecione para reproduzir no player.':'Nenhum resultado online encontrado.');if($('results').firstChild)$('results').firstChild.focus()}catch(e){failed()}};
+ xhr.onload=function(){if(token!==sequence)return;currentRequest=null;if(xhr.status!==200){failed();return}try{var payload=JSON.parse(xhr.responseText),found=(payload.items||[]).filter(function(a){return a.id&&videoId(a.id.videoId)}).map(function(a){return {id:a.id.videoId,title:a.snippet.title,channel:a.snippet.channelTitle}});showResults(found.length?found:items,'Resultados de pesquisa',found.length?'Resultados publicados em 2026 â selecione para reproduzir.':'Nenhum resultado online encontrado.');if($('results').firstChild)$('results').firstChild.focus()}catch(e){failed()}};
  xhr.send();
 }
 $('search').onsubmit=function(e){e.preventDefault();search($('q').value)};
