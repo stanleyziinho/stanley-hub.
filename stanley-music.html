@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="strict-origin-when-cross-origin"><title>STANLEY MUSIC V1.3</title><style>
+<meta name="referrer" content="strict-origin-when-cross-origin"><title>STANLEY MUSIC V1.4</title><style>
 
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#173c35,#07131c 65%);color:#fff;font:16px Arial,sans-serif}main{max-width:1500px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}a,button,input{font:inherit}a,button{color:white;text-decoration:none;background:#183c40;border:1px solid #4a7776;border-radius:12px;padding:12px;cursor:pointer}h1,h2,p{margin:8px 0}.hero{min-height:150px;padding:24px;border-radius:20px;background:linear-gradient(90deg,#061710e8,#06171033),url('https://stanleyziinho.github.io/-futebol-livre/assets/images/Music.png') center/cover;border:1px solid #547b70;display:flex;flex-direction:column;justify-content:center}.hero p{color:#c6e9d6}form{display:flex;gap:10px;margin:20px 0}input{min-width:0;flex:1;padding:13px;background:#10252b;border:1px solid #547b70;border-radius:12px;color:white}form button{background:#b91d32}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:16px 0 24px}.card{display:block;padding:0;overflow:hidden;background:#112a30;border-radius:16px;transition:transform .18s,box-shadow .18s}.cover{display:block;position:relative;aspect-ratio:2/3;background:linear-gradient(135deg,#205c48,#101e30);overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover;display:block}.cover span{position:absolute;right:10px;bottom:10px;background:#071c18df;border-radius:50%;padding:10px}.card strong{display:block;padding:12px;text-align:center}.platforms{display:flex;gap:12px;flex-wrap:wrap}.spotify{background:#14783b}.youtube{background:#a91c2d}:focus{outline:3px solid #8fffd0;outline-offset:3px}.card:focus,.card:hover{transform:translateY(-5px) scale(1.025);box-shadow:0 0 22px #46e8a477;z-index:2}.note{color:#a7c5c2;font-size:13px;margin-top:20px}@media(min-width:1000px){.grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}}@media(max-width:600px){main{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:130px}header h2{font-size:18px}}
 
 [hidden]{display:none!important}.player{margin:18px 0 22px;padding:16px;border:1px solid #547b70;background:#0c2226;border-radius:18px}.player-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.player-head h2{font-size:20px}.player-body{display:flex;gap:18px;align-items:flex-start;margin-top:12px;flex-wrap:wrap}.video-wrap{position:relative;width:100%;max-width:880px;background:#000;border-radius:12px;overflow:hidden}.video-wrap:before{content:"";display:block;padding-top:56.25%}.video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}.player-info{flex:1;min-width:210px}.player-info p{color:#c6e9d6;line-height:1.4}.player-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.player-actions a,.player-actions button,.secondary{font-size:14px;padding:10px 12px}.card{width:100%;text-align:left}.card.active{border-color:#88ffda;box-shadow:0 0 14px #46e8a466}.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.result{display:flex;text-align:left;gap:10px;align-items:center;min-height:74px;padding:8px;background:#112a30;width:100%}.result img{width:94px;height:53px;object-fit:cover;border-radius:6px}.result strong,.result small{display:block}.result small{color:#b5d8d0;margin-top:4px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 16px}.panel{border:1px solid #547b70;border-radius:12px;padding:12px;margin:12px 0;background:#10252b}.panel p{color:#c6e9d6;font-size:14px;line-height:1.5}.panel form{margin:12px 0}.status{color:#c6e9d6;font-size:14px;line-height:1.5}.external{background:#a91c2d}.sub{font-size:13px;color:#a7c5c2}.card .cover:before{content:"";display:block;padding-top:150%}.card .cover img{position:absolute;inset:0;width:100%;height:100%}.card .cover{aspect-ratio:auto}.card .cover span{z-index:1}.cover{border-radius:14px 14px 0 0}.player iframe:focus{outline:3px solid #8fffd0;outline-offset:-3px}
 @media(min-width:1000px){.player-body{flex-wrap:nowrap}.video-wrap{width:65%}.player-info{flex:1}}@media(max-width:650px){.results{grid-template-columns:1fr}.player{padding:10px}.player-body{gap:8px}.video-wrap{max-width:none}.player-info{width:100%}.result img{width:100px}.toolbar button,.toolbar a{font-size:13px}}
 
-/* O texto usa a largura disponÃ­vel e nÃ£o quebra uma palavra em cada linha. */
+/* O texto usa a largura dispon&#237;vel e n&#227;o quebra uma palavra em cada linha. */
 .result{min-width:0;align-items:center;overflow:hidden}
 .result img{flex:0 0 94px}
 .result>span{flex:1 1 auto;min-width:0}
@@ -16,24 +16,37 @@
 @media(min-width:651px) and (max-width:1050px){.results{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1051px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.cover{max-height:230px}}
 @media(max-width:650px){#search{flex-wrap:wrap}#search input{flex:1 1 100%}#search button{width:100%}.result img{width:100px;flex-basis:100px}.player-info{flex:1 1 100%}}
+/* Playlist lateral: foco visivel e rolagem independente na TV. */
+.player-body{align-items:flex-start}.video-wrap{flex:0 1 60%;min-width:0}.player-info{flex:1 1 35%;min-width:0}
+.queue-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px}.queue-head h3{margin:0;font-size:18px}.queue-head small{color:#a7c5c2;white-space:nowrap}
+.queue-list{max-height:42vh;min-height:110px;overflow-y:auto;padding:4px 5px 7px 4px;scrollbar-width:thin}
+.queue-item{display:flex;align-items:center;gap:9px;text-align:left;min-width:0;width:100%;padding:7px;margin:0 0 7px;background:#112a30;border:1px solid #34555a;border-radius:10px}
+.queue-item img{width:76px;height:43px;flex:0 0 76px;object-fit:cover;border-radius:5px}.queue-item>span{flex:1;min-width:0}.queue-item strong,.queue-item small{display:block;line-height:1.25;word-break:normal;overflow-wrap:break-word}.queue-item strong{font-size:14px}.queue-item small{font-size:12px;color:#a7c5c2;margin-top:4px}
+.queue-item.active{background:#1b493d;border-color:#64e9a5;box-shadow:inset 3px 0 #64e9a5}.queue-item:focus{outline:2px solid #9effd0;outline-offset:1px}.queue-status{font-size:12px;color:#a7c5c2;line-height:1.4}.queue-controls{display:flex;gap:8px;margin:8px 0}.queue-controls button{flex:1;padding:8px;font-size:14px}
+@media(max-width:999px){.video-wrap{flex:0 1 100%;width:100%}.player-info{flex:1 1 100%}.queue-list{max-height:45vh}}
+@media(min-width:1000px){.video-wrap{width:60%;flex:0 1 60%}.player-info{flex:1 1 40%}.queue-list{max-height:43vh}}
+#player:fullscreen,#player:-webkit-full-screen{overflow:auto;background:#0c2226}
 </style></head><body><main>
 <header><h2>STANLEY MUSIC</h2><a href="./">&#8592; Voltar ao HUB</a></header>
-<section class="hero"><h1>Stanley Music</h1><p>Clipes e seleÃ§Ãµes publicados em 2026</p></section>
-<form id="search"><input id="q" type="search" placeholder="Buscar mÃºsica, artista ou colar link do YouTube" required><button type="submit">Pesquisar / reproduzir</button></form>
+<section class="hero"><h1>Stanley Music</h1><p>Clipes e sele&#231;&#245;es atualizados por estilo</p></section>
+<form id="search"><input id="q" type="search" placeholder="Buscar m&#250;sica, artista ou colar link do YouTube" required><button type="submit">Pesquisar / reproduzir</button></form>
 <div class="toolbar"><button id="apiToggle" class="secondary" type="button" aria-expanded="false">Configurar busca online</button><a id="ytSearch" class="secondary" href="https://www.youtube.com/" target="_blank" rel="noopener">Buscar no YouTube</a></div>
 <section id="apiPanel" class="panel" hidden>
-<strong>Busca online do YouTube</strong><p>Opcional: configure uma chave da YouTube Data API v3 restrita ao domÃ­nio da STANLEY HUB. A chave fica somente nesta sessÃ£o e Ã© enviada diretamente ao Google quando vocÃª pesquisa. Sem chave, a busca utiliza o catÃ¡logo integrado e aceita links de vÃ­deos e playlists.</p>
+<strong>Busca online do YouTube</strong><p>Opcional: configure uma chave da YouTube Data API v3 restrita ao dom&#237;nio da STANLEY HUB. A chave fica somente nesta sess&#227;o e &#233; enviada diretamente ao Google quando voc&#234; pesquisa. Sem chave, a busca utiliza o cat&#225;logo integrado e aceita links de v&#237;deos e playlists.</p>
 <form id="apiForm"><input id="apiKey" type="password" placeholder="Chave da API (opcional)" autocomplete="off"><button type="submit">Ativar</button></form>
 <button id="clearApi" type="button">Desativar busca online</button><p id="apiStatus" class="status" aria-live="polite"></p></section>
 <section id="player" class="player" hidden>
 <div class="player-head"><h2 id="nowTitle">Player integrado</h2><button type="button" id="stop">Fechar player</button></div>
 <div class="player-body"><div class="video-wrap" id="videoWrap"></div><div class="player-info">
 <p id="nowDetail"></p><div class="player-actions"><button type="button" id="screen">Tela cheia</button><a id="openExternal" class="external" href="https://www.youtube.com/" target="_blank" rel="noopener">Abrir no YouTube</a><button type="button" id="backCards">Voltar aos estilos</button></div>
-<p class="sub">Use os controles oficiais do YouTube. Alguns vÃ­deos podem bloquear reproduÃ§Ã£o incorporada; nesse caso, use o link oficial.</p></div></div></section>
+<section id="queuePanel" hidden><div class="queue-head"><h3 id="queueTitle">Playlist</h3><small id="queueCount"></small></div>
+<div class="queue-controls"><button id="queuePrev" type="button">Anterior</button><button id="queueNext" type="button">Pr&#243;xima</button></div>
+<div id="queueList" class="queue-list" aria-label="M&#250;sicas da playlist"></div><p id="queueStatus" class="queue-status" aria-live="polite"></p></section>
+<p id="playStatus" class="sub" aria-live="polite">Use o player oficial. Se um v&#237;deo n&#227;o permitir reprodu&#231;&#227;o incorporada, escolha outro.</p></div></div></section>
 <section id="resultSection" hidden><h2 id="resultTitle">Resultados</h2><p id="resultStatus" class="status" aria-live="polite"></p><div id="results" class="results"></div></section>
-<h2 id="stylesTitle">Estilos musicais Â· 2026</h2><section class="grid" id="cards"></section>
+<h2 id="stylesTitle">Estilos musicais</h2><p id="catalogStatus" class="status" aria-live="polite">Carregando cat&#225;logo...</p><section class="grid" id="cards"></section>
 <h2>Plataformas</h2><div class="platforms"><a class="youtube" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Music</a><a class="spotify" href="https://open.spotify.com/" target="_blank" rel="noopener">Spotify</a></div>
-<p class="note">ReproduÃ§Ã£o pelo player oficial do YouTube. STANLEY MUSIC V1.3</p>
+<p class="note">Reprodu&#231;&#227;o pelo player oficial do YouTube. STANLEY MUSIC V1.4</p>
 </main><script>
 (function(){
 'use strict';
@@ -45,12 +58,12 @@ var genres=[
     "items": [
       [
         "A5vdK_kbjCU",
-        "Primavera â Jorge & Mateus",
+        "Primavera \u2014 Jorge & Mateus",
         "Jorge & Mateus Oficial"
       ],
       [
         "_idnfGZdjmo",
-        "Gusttavo Lima 2026 â As melhores e mais tocadas",
+        "Gusttavo Lima 2026 \u2014 As melhores e mais tocadas",
         "Gusttavo Lima Oficial"
       ]
     ]
@@ -61,12 +74,12 @@ var genres=[
     "items": [
       [
         "iOCkHFETspo",
-        "Ela Vai de Copo na MÃ£o â DJ NenÃª, MC Kevin e MC IG",
+        "Ela Vai de Copo na M\u00e3o \u2014 DJ Nen\u00ea, MC Kevin e MC IG",
         "GR6 Explode"
       ],
       [
         "bLaXnPycXJ4",
-        "GR6 Freestyle Funk #1 â Corinthiana",
+        "GR6 Freestyle Funk #1 \u2014 Corinthiana",
         "Virgin Music Group"
       ]
     ]
@@ -77,7 +90,7 @@ var genres=[
     "items": [
       [
         "WNApXLjl6sM",
-        "Turma Canta Zeca Pagodinho (Ao Vivo) â Completo",
+        "Turma Canta Zeca Pagodinho (Ao Vivo) \u2014 Completo",
         "Turma do Pagode"
       ],
       [
@@ -98,12 +111,12 @@ var genres=[
     "items": [
       [
         "WmBXOJMGaME",
-        "Minha Raiz (Ao Vivo) â Gislaine e Mylena",
+        "Minha Raiz (Ao Vivo) \u2014 Gislaine e Mylena",
         "MK Music"
       ],
       [
         "VzSsBTOgbDw",
-        "GraÃ§as a Deus (Ao Vivo) â Eula Cris",
+        "Gra\u00e7as a Deus (Ao Vivo) \u2014 Eula Cris",
         "MK Music"
       ]
     ]
@@ -114,12 +127,12 @@ var genres=[
     "items": [
       [
         "QSU6uy7cx98",
-        "Mundo Fashion â Tz da Coronel feat. MatuÃª",
+        "Mundo Fashion \u2014 Tz da Coronel feat. Matu\u00ea",
         "Tz da Coronel"
       ],
       [
         "N6zwSFGe6Ko",
-        "Trap Sujo â Flacko, Leal M4 e ioKa",
+        "Trap Sujo \u2014 Flacko, Leal M4 e ioKa",
         "Clipe oficial"
       ]
     ]
@@ -130,12 +143,12 @@ var genres=[
     "items": [
       [
         "T7LtL1tyomU",
-        "Pop (Official Lyric Video) â Harry Styles",
+        "Pop (Official Lyric Video) \u2014 Harry Styles",
         "Harry Styles"
       ],
       [
         "78wrful9cVU",
-        "drop dead â Olivia Rodrigo",
+        "drop dead \u2014 Olivia Rodrigo",
         "Olivia Rodrigo"
       ]
     ]
@@ -146,36 +159,93 @@ var genres=[
     "items": [
       [
         "Sf73y9GrJ4I",
-        "Freakinâ Out â Dexter and The Moonrocks",
+        "Freakin\u2019 Out \u2014 Dexter and The Moonrocks",
         "Dexter and The Moonrocks"
       ],
       [
         "ox1Eemj8FDo",
-        "Rock Music â Charli xcx",
+        "Rock Music \u2014 Charli xcx",
         "Charli xcx"
       ]
     ]
   },
   {
-    "name": "EletrÃ´nica",
+    "name": "Eletr\u00f4nica",
     "img": "eletronica.png",
     "items": [
       [
         "4-TWRDNutvk",
-        "Best of 2026 â End of Year Mix",
-        "Spinninâ Records"
+        "Best of 2026 \u2014 End of Year Mix",
+        "Spinnin\u2019 Records"
       ],
       [
         "yRS7-gbThJ4",
         "Summer Mix 2026",
-        "Spinninâ Records"
+        "Spinnin\u2019 Records"
       ]
     ]
   }
 ];
 var $=function(id){return document.getElementById(id)};
 var grid=$('cards'), api='', selected=null, frame=null, sequence=0, lastCard=null, currentRequest=null;
-function plain(s){return String(s||'').toLowerCase().replace(/[Ã Ã¡Ã¢Ã£Ã¤]/g,'a').replace(/[Ã¨Ã©ÃªÃ«]/g,'e').replace(/[Ã¬Ã­Ã®Ã¯]/g,'i').replace(/[Ã²Ã³Ã´ÃµÃ¶]/g,'o').replace(/[Ã¹ÃºÃ»Ã¼]/g,'u').replace(/Ã§/g,'c')}
+ var remoteCatalog={},catalogDate='',catalogBusy=false,activeQueue=[],queueIndex=0,queueName='',ytPlayer=null,ytGeneration=0,ytRequested=false,queueErrors={},lastActiveId='';
+ var catalogUrl='/-futebol-livre/stanley-music-catalogo.json';
+ function mergeItems(a,b){var seen={},out=[];(a||[]).concat(b||[]).forEach(function(it){if(it&&videoId(it.id)&&typeof it.title==='string'&&!seen[it.id]){seen[it.id]=true;out.push(it);}});return out;}
+ function localItems(g){return g.items.map(function(it){return {id:it[0],title:it[1],channel:it[2],genre:g.name,year:2026};});}
+ function genreItems(g){return mergeItems(remoteCatalog[g.name],localItems(g));}
+ function catalogLoad(){
+  if(catalogBusy)return;catalogBusy=true;
+  var x=new XMLHttpRequest();x.open('GET',catalogUrl+'?v='+Date.now(),true);x.timeout=12000;
+  function fail(){catalogBusy=false;$('catalogStatus').textContent=catalogDate?'\u00daltimo cat\u00e1logo: '+catalogDate:'Cat\u00e1logo integrado dispon\u00edvel. Atualiza\u00e7\u00e3o autom\u00e1tica pendente.';}
+  x.onerror=fail;x.ontimeout=fail;x.onload=function(){catalogBusy=false;if(x.status!==200){fail();return;}try{
+   var doc=JSON.parse(x.responseText);if(!doc||!doc.categories)throw Error('cat\u00e1logo');
+   var next={};genres.forEach(function(g){var rows=doc.categories[g.name];if(!Array.isArray(rows))return;next[g.name]=mergeItems(rows.slice(0,30).map(function(it){return {id:it.id,title:String(it.title||''),channel:String(it.channel||'YouTube'),genre:g.name,year:String(it.publishedAt||'').slice(0,4)};}),[]);});
+   remoteCatalog=next;var d=new Date(doc.updatedAt);catalogDate=isNaN(d.getTime())?'recente':d.toLocaleString('pt-BR');
+   $('catalogStatus').textContent='Cat\u00e1logo atualizado: '+catalogDate;
+  }catch(e){fail();}};x.send();
+ }
+ function destroyPlayer(){
+  ytGeneration++;if(ytPlayer){try{ytPlayer.destroy();}catch(e){}ytPlayer=null;}
+  if(frame&&frame.parentNode)frame.parentNode.removeChild(frame);frame=null;
+ }
+ function markPlaying(id){
+  var i=-1;activeQueue.forEach(function(it,j){if(it.id===id)i=j;});if(i<0)return;
+  queueIndex=i;lastActiveId=id;var it=activeQueue[i];
+  $('nowTitle').textContent=it.title;$('nowDetail').textContent=(it.channel||'YouTube')+' \u00b7 '+queueName;
+  $('openExternal').href=watchLink({video:id});$('queueCount').textContent=(i+1)+' / '+activeQueue.length;
+  var buttons=$('queueList').querySelectorAll('button');for(var j=0;j<buttons.length;j++){buttons[j].className='queue-item'+(j===i?' active':'');buttons[j].setAttribute('aria-current',j===i?'true':'false');}
+ }
+ function attachYT(){
+  if(!frame||ytPlayer||!window.YT||typeof window.YT.Player!=='function')return;
+  var gen=ytGeneration;
+  try{ytPlayer=new window.YT.Player(frame,{events:{
+   onReady:function(e){if(gen!==ytGeneration)return;try{if(activeQueue.length>1)e.target.setLoop(true);}catch(err){}},
+   onStateChange:function(e){if(gen!==ytGeneration||e.data!==1)return;try{var ids=e.target.getPlaylist(),i=e.target.getPlaylistIndex();if(ids&&ids[i])markPlaying(ids[i]);}catch(err){}$('playStatus').textContent='Reprodu\u00e7\u00e3o pelo player oficial do YouTube.';},
+   onAutoplayBlocked:function(){if(gen===ytGeneration)$('playStatus').textContent='Pressione Play no v\u00eddeo para come\u00e7ar.';},
+   onError:function(e){if(gen!==ytGeneration)return; $('playStatus').textContent='V\u00eddeo indispon\u00edvel ou incorpora\u00e7\u00e3o bloqueada. Escolha outra m\u00fasica.'; if(!activeQueue.length)return;
+    var id=lastActiveId;queueErrors[id]=true;for(var k=1;k<activeQueue.length;k++){var j=(queueIndex+k)%activeQueue.length;if(!queueErrors[activeQueue[j].id]){setTimeout(function(){if(gen===ytGeneration)startQueue(j,false);},500);return;}}}
+  }});}catch(err){ytPlayer=null;}
+ }
+ function requestYT(){
+  if(window.YT&&typeof window.YT.Player==='function'){attachYT();return;}if(ytRequested)return;ytRequested=true;
+  var prior=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(typeof prior==='function')try{prior();}catch(e){}attachYT();};
+  var script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.async=true;script.onerror=function(){ytRequested=false;};document.head.appendChild(script);
+ }
+ function renderQueue(){
+  $('queuePanel').hidden=!activeQueue.length;var box=$('queueList');box.innerHTML='';$('queueTitle').textContent=queueName;
+  activeQueue.forEach(function(it,i){var b=document.createElement('button');b.type='button';b.className='queue-item';b.setAttribute('aria-label',it.title);
+   var img=document.createElement('img');img.alt='';img.src='https://i.ytimg.com/vi/'+it.id+'/mqdefault.jpg';img.onerror=function(){this.style.visibility='hidden';};
+   var wrap=document.createElement('span'),name=document.createElement('strong'),extra=document.createElement('small');name.textContent=it.title;extra.textContent=it.channel||'YouTube';wrap.appendChild(name);wrap.appendChild(extra);b.appendChild(img);b.appendChild(wrap);b.onclick=function(){queueErrors={};startQueue(i,false);};box.appendChild(b);
+  });$('queueStatus').textContent='Selecione uma m\u00fasica com OK. A fila avan\u00e7a pelo player oficial.';
+ }
+ function startQueue(index,focus){
+  if(!activeQueue.length)return;queueIndex=(index+activeQueue.length)%activeQueue.length;
+  var it=activeQueue[queueIndex],ordered=activeQueue.slice(queueIndex+1).concat(activeQueue.slice(0,queueIndex));
+  play({video:it.id,queue:ordered.map(function(x){return x.id;}),keepQueue:true},it.title,(it.channel||'YouTube')+' \u00b7 '+queueName,focus);markPlaying(it.id);
+ }
+ function openQueue(items,index,name,focus){activeQueue=mergeItems(items,[]);queueName=name||'Playlist';queueErrors={};renderQueue();startQueue(index,focus);}
+ $('queuePrev').onclick=function(){queueErrors={};startQueue(queueIndex-1,false);};$('queueNext').onclick=function(){queueErrors={};startQueue(queueIndex+1,false);};
+function plain(s){return String(s||'').toLowerCase().replace(/[\u00e0\u00e1\u00e2\u00e3\u00e4]/g,'a').replace(/[\u00e8\u00e9\u00ea\u00eb]/g,'e').replace(/[\u00ec\u00ed\u00ee\u00ef]/g,'i').replace(/[\u00f2\u00f3\u00f4\u00f5\u00f6]/g,'o').replace(/[\u00f9\u00fa\u00fb\u00fc]/g,'u').replace(/\u00e7/g,'c')}
 function videoId(v){return /^[A-Za-z0-9_-]{11}$/.test(v||'')}
 function listId(v){return /^[A-Za-z0-9_-]{12,150}$/.test(v||'')}
 function param(u,key){var m=new RegExp('[?&]'+key+'=([^&#]+)').exec(u);try{return m?decodeURIComponent(m[1]):''}catch(e){return ''}}
@@ -193,9 +263,9 @@ function parseLink(value){
 }
 function urlFor(content){
  var v=content.video||'',p=content.list||'',rest=content.queue||[];
- var url='https://www.youtube.com/embed/'+(v?encodeURIComponent(v):'')+'?autoplay=1&playsinline=1&controls=1&rel=0';
+ var url='https://www.youtube.com/embed/'+(v?encodeURIComponent(v):'')+'?autoplay=1&playsinline=1&controls=1&rel=0&enablejsapi=1';
  if(p)url+='&listType=playlist&list='+encodeURIComponent(p);
- else if(rest.length)url+='&playlist='+encodeURIComponent(rest.join(','));
+ else if(rest.length)url+='&playlist='+encodeURIComponent(rest.join(','))+'&loop=1';
  if(location.protocol==='https:'||location.protocol==='http:')url+='&origin='+encodeURIComponent(location.protocol+'//'+location.host);
  return url;
 }
@@ -204,42 +274,43 @@ function watchLink(content){
  return 'https://www.youtube.com/playlist?list='+encodeURIComponent(content.list);
 }
 function moveTo(el){try{el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){el.scrollIntoView(true)}}
-function play(content,title,detail){
+function play(content,title,detail,focus){
  if(!videoId(content.video)&&!listId(content.list))return;
- if(frame&&frame.parentNode)frame.parentNode.removeChild(frame);
- frame=document.createElement('iframe');frame.title='YouTube â '+title;
+ if(!content.keepQueue){activeQueue=[];queueIndex=0;lastActiveId='';$('queuePanel').hidden=true;}
+ destroyPlayer();
+ frame=document.createElement('iframe');frame.title='YouTube \u2014 '+title;
  frame.setAttribute('allow','autoplay; encrypted-media; fullscreen; picture-in-picture');
  frame.setAttribute('allowfullscreen','');frame.setAttribute('webkitallowfullscreen','');frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
- frame.src=urlFor(content);$('videoWrap').appendChild(frame);
+ frame.src=urlFor(content);$('videoWrap').appendChild(frame);requestYT();
+ $('playStatus').textContent='Carregando player oficial...';
  $('nowTitle').textContent=title;$('nowDetail').textContent=detail||'Player oficial do YouTube';
  $('openExternal').href=watchLink(content);$('player').hidden=false;
- moveTo($('player'));$('stop').focus();
+ if(focus!==false){moveTo($('player'));var b=$('queueList').querySelectorAll('button');if(activeQueue.length&&b[queueIndex])b[queueIndex].focus();else $('stop').focus();}
 }
 function closePlayer(){
- if(frame&&frame.parentNode)frame.parentNode.removeChild(frame);
- frame=null;$('player').hidden=true;
+ destroyPlayer();activeQueue=[];lastActiveId='';$('queuePanel').hidden=true;$('player').hidden=true;
  if(lastCard){lastCard.focus();moveTo(lastCard)}else{$('q').focus()}
 }
 function allItems(){
- var out=[];genres.forEach(function(g){g.items.forEach(function(it){out.push({id:it[0],title:it[1],channel:it[2],genre:g.name,year:2026})})});return out;
+ var out=[];genres.forEach(function(g){out=mergeItems(out,genreItems(g));});return out;
 }
 function showResults(items,title,status){
  $('resultSection').hidden=false;$('resultTitle').textContent=title;$('resultStatus').textContent=status||'';
  var box=$('results');box.innerHTML='';
- items.forEach(function(item){
+ items.forEach(function(item,index){
   var b=document.createElement('button');b.type='button';b.className='result';
   var img=document.createElement('img');img.alt='';img.src='https://i.ytimg.com/vi/'+item.id+'/mqdefault.jpg';img.onerror=function(){this.style.display='none'};
-  var wrap=document.createElement('span');var name=document.createElement('strong');name.textContent=item.title;var small=document.createElement('small');small.textContent=(item.channel||'YouTube')+(item.year?' Â· '+item.year:'');wrap.appendChild(name);wrap.appendChild(small);b.appendChild(img);b.appendChild(wrap);
-  b.onclick=function(){lastCard=b;play({video:item.id},item.title,item.channel||'YouTube')};box.appendChild(b);
+  var wrap=document.createElement('span');var name=document.createElement('strong');name.textContent=item.title;var small=document.createElement('small');small.textContent=(item.channel||'YouTube')+(item.year?' \u00b7 '+item.year:'');wrap.appendChild(name);wrap.appendChild(small);b.appendChild(img);b.appendChild(wrap);
+  b.onclick=function(){lastCard=b;openQueue(items,index,title,true)};box.appendChild(b);
  });
 }
 function showGenre(g,card){
  lastCard=card;selected=g.name;
  var nodes=grid.querySelectorAll('button');for(var i=0;i<nodes.length;i++){nodes[i].className='card'+(nodes[i]===card?' active':'');nodes[i].setAttribute('aria-pressed',nodes[i]===card?'true':'false')}
  sequence++;if(currentRequest){currentRequest.abort();currentRequest=null}
- var items=g.items.map(function(it){return {id:it[0],title:it[1],channel:it[2],genre:g.name,year:2026}});
- showResults(items,g.name,'SeleÃ§Ãµes publicadas em 2026. Escolha outra mÃºsica ou coletÃ¢nea abaixo.');
- play({video:items[0].id,queue:items.slice(1).map(function(it){return it.id})},g.name,items[0].title+' Â· '+items[0].channel);
+ var items=genreItems(g);
+ $('resultSection').hidden=true;
+ openQueue(items,0,g.name,true);
 }
 genres.forEach(function(g){
  var b=document.createElement('button');b.type='button';b.className='card';b.setAttribute('aria-pressed','false');
@@ -251,25 +322,25 @@ function search(value){
  var q=value.trim();if(!q)return;
  sequence++;var token=sequence;if(currentRequest){currentRequest.abort();currentRequest=null}
  $('ytSearch').href=yt(q);var link=parseLink(q);
- if(link){lastCard=null;play(link,link.list?'Playlist do YouTube':'VÃ­deo do YouTube','Link informado');return}
+ if(link){lastCard=null;play(link,link.list?'Playlist do YouTube':'V\u00eddeo do YouTube','Link informado');return}
  var term=plain(q),items=allItems().filter(function(it){return plain(it.title+' '+it.channel+' '+it.genre+' '+it.year).indexOf(term)>=0});
- showResults(items,'Resultados de pesquisa',api?'Buscando tambÃ©m no YouTubeâ¦':(items.length?'Resultados do catÃ¡logo integrado.':'NÃ£o encontramos no catÃ¡logo. Ative a busca online ou cole o link de um vÃ­deo ou playlist.'));
+ showResults(items,'Resultados de pesquisa',api?'Buscando tamb\u00e9m no YouTube\u2026':(items.length?'Resultados do cat\u00e1logo integrado.':'N\u00e3o encontramos no cat\u00e1logo. Ative a busca online ou cole o link de um v\u00eddeo ou playlist.'));
  moveTo($('resultSection'));
  if(!api){if(items.length&&$('results').firstChild)$('results').firstChild.focus();return}
- var xhr=new XMLHttpRequest();currentRequest=xhr;var endpoint='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&videoCategoryId=10&publishedAfter=2026-01-01T00%3A00%3A00Z&order=date&maxResults=15&regionCode=BR&relevanceLanguage=pt&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(api);
+ var xhr=new XMLHttpRequest();currentRequest=xhr;var endpoint='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&videoCategoryId=10&publishedAfter='+encodeURIComponent(new Date(Date.now()-90*86400000).toISOString())+'&order=date&maxResults=15&regionCode=BR&relevanceLanguage=pt&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(api);
  xhr.open('GET',endpoint,true);xhr.timeout=12000;
- function failed(){if(token!==sequence)return;currentRequest=null;$('resultStatus').textContent='Busca online indisponÃ­vel. Verifique a chave e a cota da API; os resultados locais continuam disponÃ­veis.'}
+ function failed(){if(token!==sequence)return;currentRequest=null;$('resultStatus').textContent='Busca online indispon\u00edvel. Verifique a chave e a cota da API; os resultados locais continuam dispon\u00edveis.'}
  xhr.onerror=failed;xhr.ontimeout=failed;
- xhr.onload=function(){if(token!==sequence)return;currentRequest=null;if(xhr.status!==200){failed();return}try{var payload=JSON.parse(xhr.responseText),found=(payload.items||[]).filter(function(a){return a.id&&videoId(a.id.videoId)}).map(function(a){return {id:a.id.videoId,title:a.snippet.title,channel:a.snippet.channelTitle}});showResults(found.length?found:items,'Resultados de pesquisa',found.length?'Resultados publicados em 2026 â selecione para reproduzir.':'Nenhum resultado online encontrado.');if($('results').firstChild)$('results').firstChild.focus()}catch(e){failed()}};
+ xhr.onload=function(){if(token!==sequence)return;currentRequest=null;if(xhr.status!==200){failed();return}try{var payload=JSON.parse(xhr.responseText),found=(payload.items||[]).filter(function(a){return a.id&&videoId(a.id.videoId)}).map(function(a){return {id:a.id.videoId,title:a.snippet.title,channel:a.snippet.channelTitle}});showResults(found.length?found:items,'Resultados de pesquisa',found.length?'Resultados recentes \u2014 selecione para reproduzir.':'Nenhum resultado online encontrado.');if($('results').firstChild)$('results').firstChild.focus()}catch(e){failed()}};
  xhr.send();
 }
 $('search').onsubmit=function(e){e.preventDefault();search($('q').value)};
 $('apiToggle').onclick=function(){var show=$('apiPanel').hidden;$('apiPanel').hidden=!show;this.setAttribute('aria-expanded',show?'true':'false');if(show)$('apiKey').focus()};
-$('apiForm').onsubmit=function(e){e.preventDefault();api=$('apiKey').value.trim();$('apiKey').value='';$('apiStatus').textContent=api?'Chave configurada nesta sessÃ£o. A prÃ³xima busca consultarÃ¡ o YouTube.':'Nenhuma chave informada.'};
+$('apiForm').onsubmit=function(e){e.preventDefault();api=$('apiKey').value.trim();$('apiKey').value='';$('apiStatus').textContent=api?'Chave configurada nesta sess\u00e3o. A pr\u00f3xima busca consultar\u00e1 o YouTube.':'Nenhuma chave informada.'};
 $('clearApi').onclick=function(){api='';$('apiKey').value='';sequence++;if(currentRequest){currentRequest.abort();currentRequest=null}$('apiStatus').textContent='Busca online desativada.'};
 $('stop').onclick=closePlayer;
 $('backCards').onclick=function(){moveTo($('stylesTitle'));if(lastCard&&lastCard.className.indexOf('card')>=0)lastCard.focus();else if(grid.firstChild)grid.firstChild.focus()};
-$('screen').onclick=function(){if(!frame)return;var el=$('videoWrap'),fn=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen||el.mozRequestFullScreen;try{if(fn){var result=fn.call(el);if(result&&result.catch)result.catch(function(){ $('nowDetail').textContent='Use o botÃ£o de tela cheia do player oficial.'})}else $('nowDetail').textContent='Use o botÃ£o de tela cheia do player oficial.'}catch(e){$('nowDetail').textContent='Use o botÃ£o de tela cheia do player oficial.'}};
+$('screen').onclick=function(){if(!frame)return;var el=$('videoWrap'),fn=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen||el.mozRequestFullScreen;try{if(fn){var result=fn.call(el);if(result&&result.catch)result.catch(function(){ $('nowDetail').textContent='Use o bot\u00e3o de tela cheia do player oficial.'})}else $('nowDetail').textContent='Use o bot\u00e3o de tela cheia do player oficial.'}catch(e){$('nowDetail').textContent='Use o bot\u00e3o de tela cheia do player oficial.'}};
 document.addEventListener('keydown',function(e){
  var key=e.key||({37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',13:'Enter',27:'Escape'}[e.keyCode]||'');
  if(key==='Escape'&&!$('player').hidden){closePlayer();e.preventDefault();return}
@@ -279,7 +350,8 @@ document.addEventListener('keydown',function(e){
  var cur=document.activeElement;if(els.indexOf(cur)<0){if(els.length)els[0].focus();e.preventDefault();return}
  var r=cur.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,best=null,score=Infinity;
  els.forEach(function(el){if(el===cur)return;var b=el.getBoundingClientRect(),dx=b.left+b.width/2-x,dy=b.top+b.height/2-y,forward=dx*d[0]+dy*d[1],side=Math.abs(dx*d[1]+dy*d[0]);if(forward>5&&forward+side*3<score){score=forward+side*3;best=el}});
- if(best){e.preventDefault();best.focus()}
+ if(best){e.preventDefault();best.focus();if(best.className.indexOf('queue-item')>=0){try{best.scrollIntoView({block:'nearest'});}catch(err){best.scrollIntoView(false);}}}
 });
+catalogLoad();setInterval(catalogLoad,1800000);
 })();
 </script></body></html>
