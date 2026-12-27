@@ -1,4 +1,4 @@
-name: STANLEY HUB - APK XSTICK
+name: STANLEY HUB - APK UNIVERSAL
 on:
   push:
     paths:
@@ -29,19 +29,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p build/classes build/dex build/res/drawable
+          mkdir -p build/classes build/dex build/res/drawable build/res/drawable-xhdpi
           cat > build/AndroidManifest.xml <<'XML'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-              package="com.stanley.hub.xstick.v12" android:versionCode="3" android:versionName="1.2">
+              package="com.stanley.hub.xstick.v13" android:versionCode="4" android:versionName="1.3">
               <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28"/>
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
-              <application android:label="STANLEY HUB V1.2" android:icon="@drawable/logo"
+              <uses-feature android:name="android.software.leanback" android:required="false"/>
+              <application android:label="STANLEY HUB V1.3" android:icon="@drawable/logo" android:banner="@drawable/tv_banner" android:hardwareAccelerated="true"
                   android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:allowBackup="false">
                   <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
                       </intent-filter>
                       <intent-filter>
@@ -59,8 +63,109 @@ jobs:
             <path android:fillColor="#FFFFFF" android:pathData="M70,20H35L22,33V50L34,61H60V66H22V78H65L74,66V53L62,41H37V34H70Z"/>
           </vector>
           XML
+          base64 -d > build/res/drawable-xhdpi/tv_banner.png <<'BANNER'
+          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
+          ZNS6AAAAAElFTkSuQmCC
+          BANNER
           cat > build/MainActivity.java <<'JAVA'
-          package com.stanley.hub.xstick.v12;
+          package com.stanley.hub.xstick.v13;
           import android.app.*;
           import android.os.Bundle;
           import android.content.*;
@@ -75,6 +180,20 @@ jobs:
           import android.widget.*;
           public class MainActivity extends Activity {
             private static final String HUB = "https://stanleyziinho.github.io/stanley-hub./";
+            private static final String MUSIC = HUB + "stanley-music.html";
+            private String freshUrl(String url) {
+              return url + (url.contains("?") ? "&" : "?") + "apk=1.3&t=" + System.currentTimeMillis();
+            }
+            private void openHub() {
+              if(web==null) { openBrowser(HUB); return; }
+              web.loadUrl(freshUrl(HUB+"index.html"));
+            }
+            private void openMusic() {
+              if(web==null) { openBrowser(MUSIC); return; }
+              updateStripVisibility(MUSIC);
+              web.loadUrl(freshUrl(MUSIC));
+              web.requestFocus();
+            }
             private WebView web;
             private LinearLayout mainLayout, strip, cards;
             private View firstCard;
@@ -102,6 +221,12 @@ jobs:
                 WebSettings s = web.getSettings();
                 s.setJavaScriptEnabled(true);
                 s.setDomStorageEnabled(true);
+                s.setDefaultTextEncodingName("UTF-8");
+                s.setCacheMode(WebSettings.LOAD_DEFAULT);
+                if(!getPreferences(MODE_PRIVATE).getBoolean("cache_clean_v13",false)) {
+                  web.clearCache(true);
+                  getPreferences(MODE_PRIVATE).edit().putBoolean("cache_clean_v13",true).apply();
+                }
                 s.setAllowFileAccess(false);
                 s.setAllowContentAccess(false);
                 s.setMediaPlaybackRequiresUserGesture(true);
@@ -114,12 +239,20 @@ jobs:
                   @Override public boolean shouldOverrideUrlLoading(WebView w, String url) {
                     return !(url.startsWith("https://") || url.startsWith("http://"));
                   }
-                  @Override public void onPageFinished(WebView w,String url) {
-                    super.onPageFinished(w,url);
+                  @Override public void onPageStarted(WebView w,String url,android.graphics.Bitmap favicon) {
+                    super.onPageStarted(w,url,favicon);
                     updateStripVisibility(url);
                   }
+                  @Override public void doUpdateVisitedHistory(WebView w,String url,boolean reload) {
+                    super.doUpdateVisitedHistory(w,url,reload);
+                    updateStripVisibility(url);
+                  }
+                  @Override public void onPageFinished(WebView w,String url) {
+                    super.onPageFinished(w,url);
+                    updateStripVisibility(w.getUrl());
+                  }
                   @Override public void onReceivedError(WebView w,int code,String desc,String url) {
-                    if (HUB.equals(url) && !isFinishing()) options();
+                    if (url!=null && url.equals(w.getUrl()) && !isFinishing()) options();
                   }
                 });
                 web.setWebChromeClient(new WebChromeClient() {
@@ -132,7 +265,7 @@ jobs:
                 });
                 web.setDownloadListener((url,agent,disposition,mime,length) -> openBrowser(url));
                 web.requestFocus();
-                web.loadUrl(HUB);
+                openHub();
               } catch (RuntimeException e) { options(); }
               installCards();
             }
@@ -160,14 +293,15 @@ jobs:
             }
             private void updateStripVisibility(String url) {
               if(strip==null) return;
-              boolean home=url==null || url.equals("about:blank");
+              boolean home=false;
               if(url!=null) {
                 Uri u=Uri.parse(url);
                 if("https".equals(u.getScheme()) && "stanleyziinho.github.io".equalsIgnoreCase(u.getHost())) {
                   String path=u.getPath();
-                  home=path!=null && (path.equals("/stanley-hub./") || path.equals("/stanley-hub./index.html"));
+                  home=path!=null && (path.equals("/stanley-hub./") || path.equals("/stanley-hub.") || path.equals("/stanley-hub./index.html"));
                 }
               }
+              if(!home && strip.hasFocus() && web!=null) web.requestFocus();
               strip.setVisibility(home?View.VISIBLE:View.GONE);
             }
             private void installCards() {
@@ -238,6 +372,8 @@ jobs:
               View focus=getCurrentFocus();
               Object oldTag=focus==null?null:focus.getTag();
               cards.removeAllViews(); firstCard=null;
+              LinearLayout music=makeCard("Stanley Music",null,"\u266b",()->openMusic());
+              music.setTag("stanley-music-native"); firstCard=music;
               for(ResolveInfo r:pinnedApps()) {
                 Drawable icon=null; try{icon=r.loadIcon(getPackageManager());}catch(Exception ignored){}
                 LinearLayout card=makeCard(appLabel(r),icon,"",()->launchApp(r));
@@ -259,6 +395,7 @@ jobs:
             @Override protected void onResume() {
               super.onResume();
               refreshCards();
+              if(web!=null) updateStripVisibility(web.getUrl());
             }
             private void loadPins() {
               pins.clear();
@@ -376,11 +513,12 @@ jobs:
             }
             private void options() {
               new AlertDialog.Builder(this).setTitle("STANLEY HUB")
-                .setItems(new String[]{"Meus aplicativos e atalhos","Abrir no navegador original","Voltar para a HUB","Configuracoes do Android","Sair"}, (d,i)->{
-                  if(i==0) showPins();
-                  else if(i==1) openBrowser(HUB);
-                  else if(i==2) { if(web!=null) web.loadUrl(HUB); else openBrowser(HUB); }
-                  else if(i==3) { try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(Exception e) { Toast.makeText(this,"Configuracoes indisponiveis",Toast.LENGTH_SHORT).show(); } }
+                .setItems(new String[]{"Stanley Music","Meus aplicativos e atalhos","Abrir no navegador original","Voltar para a HUB","Configuracoes do Android","Sair"}, (d,i)->{
+                  if(i==0) openMusic();
+                  else if(i==1) showPins();
+                  else if(i==2) openBrowser(HUB);
+                  else if(i==3) openHub();
+                  else if(i==4) { try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(Exception e) { Toast.makeText(this,"Configuracoes indisponiveis",Toast.LENGTH_SHORT).show(); } }
                   else finish();
                 }).show();
             }
@@ -413,23 +551,23 @@ jobs:
           cd ../..
           "$BT/zipalign" -f 4 build/base.apk build/aligned.apk
           keytool -genkeypair -keystore build/test.jks -storepass android -keypass android -alias stanley -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=STANLEY HUB Test"
-          "$BT/apksigner" sign --ks build/test.jks --ks-pass pass:android --key-pass pass:android --ks-key-alias stanley --out STANLEY-HUB-XSTICK-V1.2.apk build/aligned.apk
-          "$BT/apksigner" verify --verbose STANLEY-HUB-XSTICK-V1.2.apk
-          "$BT/aapt" dump badging STANLEY-HUB-XSTICK-V1.2.apk
+          "$BT/apksigner" sign --ks build/test.jks --ks-pass pass:android --key-pass pass:android --ks-key-alias stanley --out STANLEY-HUB-UNIVERSAL-V1.3.apk build/aligned.apk
+          "$BT/apksigner" verify --verbose STANLEY-HUB-UNIVERSAL-V1.3.apk
+          "$BT/aapt" dump badging STANLEY-HUB-UNIVERSAL-V1.3.apk
       - name: Guardar APK de teste
         uses: actions/upload-artifact@v4
         with:
-          name: STANLEY-HUB-XSTICK-V1.2
-          path: STANLEY-HUB-XSTICK-V1.2.apk
+          name: STANLEY-HUB-UNIVERSAL-V1.3
+          path: STANLEY-HUB-UNIVERSAL-V1.3.apk
       - name: Publicar APK de teste
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if gh release view xstick-v1.2 >/dev/null 2>&1; then
+          if gh release view universal-v1.3 >/dev/null 2>&1; then
             echo "A versao inicial ja existe; preservando o APK e sua assinatura."
           else
-            gh release create xstick-v1.2 STANLEY-HUB-XSTICK-V1.2.apk --target "$GITHUB_SHA" --title "STANLEY HUB XSTICK V1.2 - Cards" --notes "Launcher Android com cards nativos abaixo da HUB, icones, organizacao e persistencia. Instalacao independente da V1.1. Assinatura de teste; futuras compilacoes podem exigir reinstalacao." --prerelease
+            gh release create universal-v1.3 STANLEY-HUB-UNIVERSAL-V1.3.apk --target "$GITHUB_SHA" --title "STANLEY HUB UNIVERSAL V1.3" --notes "Android 5+; launcher TV e celular, banner e atalho nativo Stanley Music. Atalhos somente na tela inicial. Instalacao independente da V1.2. Assinatura de teste; versoes antigas podem coexistir." --prerelease
           fi
 
 
