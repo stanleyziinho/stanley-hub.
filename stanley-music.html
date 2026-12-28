@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="strict-origin-when-cross-origin"><title>STANLEY MUSIC V1.4</title><style>
+<meta name="referrer" content="strict-origin-when-cross-origin"><title>STANLEY MUSIC V1.5</title><style>
 
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#173c35,#07131c 65%);color:#fff;font:16px Arial,sans-serif}main{max-width:1500px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}a,button,input{font:inherit}a,button{color:white;text-decoration:none;background:#183c40;border:1px solid #4a7776;border-radius:12px;padding:12px;cursor:pointer}h1,h2,p{margin:8px 0}.hero{min-height:150px;padding:24px;border-radius:20px;background:linear-gradient(90deg,#061710e8,#06171033),url('https://stanleyziinho.github.io/-futebol-livre/assets/images/Music.png') center/cover;border:1px solid #547b70;display:flex;flex-direction:column;justify-content:center}.hero p{color:#c6e9d6}form{display:flex;gap:10px;margin:20px 0}input{min-width:0;flex:1;padding:13px;background:#10252b;border:1px solid #547b70;border-radius:12px;color:white}form button{background:#b91d32}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:16px 0 24px}.card{display:block;padding:0;overflow:hidden;background:#112a30;border-radius:16px;transition:transform .18s,box-shadow .18s}.cover{display:block;position:relative;aspect-ratio:2/3;background:linear-gradient(135deg,#205c48,#101e30);overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover;display:block}.cover span{position:absolute;right:10px;bottom:10px;background:#071c18df;border-radius:50%;padding:10px}.card strong{display:block;padding:12px;text-align:center}.platforms{display:flex;gap:12px;flex-wrap:wrap}.spotify{background:#14783b}.youtube{background:#a91c2d}:focus{outline:3px solid #8fffd0;outline-offset:3px}.card:focus,.card:hover{transform:translateY(-5px) scale(1.025);box-shadow:0 0 22px #46e8a477;z-index:2}.note{color:#a7c5c2;font-size:13px;margin-top:20px}@media(min-width:1000px){.grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}}@media(max-width:600px){main{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:130px}header h2{font-size:18px}}
 
@@ -26,6 +26,7 @@
 @media(max-width:999px){.video-wrap{flex:0 1 100%;width:100%}.player-info{flex:1 1 100%}.queue-list{max-height:45vh}}
 @media(min-width:1000px){.video-wrap{width:60%;flex:0 1 60%}.player-info{flex:1 1 40%}.queue-list{max-height:43vh}}
 #player:fullscreen,#player:-webkit-full-screen{overflow:auto;background:#0c2226}
+.artists-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 8px}.artists-head h2{margin:0}.artist-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 22px}.artist-card{display:flex;align-items:center;gap:12px;text-align:left;min-height:78px;padding:10px;min-width:0;background:#112a30;border-radius:14px}.artist-photo{flex:0 0 62px;width:62px;height:62px;border-radius:50%;background:#24574e;display:flex;align-items:center;justify-content:center;font-size:20px;color:#c8f7df;overflow:hidden}.artist-photo img{width:100%;height:100%;object-fit:cover}.artist-info{flex:1;min-width:0}.artist-info strong,.artist-info small{display:block;line-height:1.3;overflow-wrap:break-word}.artist-info small{font-size:12px;color:#b5d8d0;margin-top:4px}.artist-card:focus{background:#215947;border-color:#8fffd0}.artist-card.mix{border-color:#4a9b83}.artist-card.pending{opacity:.8}.artist-source{font-size:13px;color:#b5d8d0}.artist-status{font-size:13px;color:#b5d8d0;line-height:1.4}@media(max-width:1100px){.artist-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.artist-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.artist-photo{flex-basis:48px;width:48px;height:48px}.artist-card{gap:8px;padding:8px}}@media(max-width:420px){.artist-grid{grid-template-columns:1fr}}
 </style></head><body><main>
 <header><h2>STANLEY MUSIC</h2><a href="./">&#8592; Voltar ao HUB</a></header>
 <section class="hero"><h1>Stanley Music</h1><p>Clipes e sele&#231;&#245;es atualizados por estilo</p></section>
@@ -38,15 +39,16 @@
 <section id="player" class="player" hidden>
 <div class="player-head"><h2 id="nowTitle">Player integrado</h2><button type="button" id="stop">Fechar player</button></div>
 <div class="player-body"><div class="video-wrap" id="videoWrap"></div><div class="player-info">
-<p id="nowDetail"></p><div class="player-actions"><button type="button" id="screen">Tela cheia</button><a id="openExternal" class="external" href="https://www.youtube.com/" target="_blank" rel="noopener">Abrir no YouTube</a><button type="button" id="backCards">Voltar aos estilos</button></div>
+<p id="nowDetail"></p><div class="player-actions"><button type="button" id="screen">Tela cheia</button><a id="openExternal" class="external" href="https://www.youtube.com/" target="_blank" rel="noopener">Abrir no YouTube</a><button type="button" id="backCards">Voltar ao cat&#225;logo</button></div>
 <section id="queuePanel" hidden><div class="queue-head"><h3 id="queueTitle">Playlist</h3><small id="queueCount"></small></div>
 <div class="queue-controls"><button id="queuePrev" type="button">Anterior</button><button id="queueNext" type="button">Pr&#243;xima</button></div>
 <div id="queueList" class="queue-list" aria-label="M&#250;sicas da playlist"></div><p id="queueStatus" class="queue-status" aria-live="polite"></p></section>
 <p id="playStatus" class="sub" aria-live="polite">Use o player oficial. Se um v&#237;deo n&#227;o permitir reprodu&#231;&#227;o incorporada, escolha outro.</p></div></div></section>
+<section id="artistsSection" hidden><div class="artists-head"><h2 id="artistsTitle">Artistas</h2><button type="button" id="artistBack" class="secondary">Voltar aos estilos</button></div><p id="artistStatus" class="artist-status" aria-live="polite"></p><div class="artist-grid" id="artistGrid"></div></section>
 <section id="resultSection" hidden><h2 id="resultTitle">Resultados</h2><p id="resultStatus" class="status" aria-live="polite"></p><div id="results" class="results"></div></section>
 <h2 id="stylesTitle">Estilos musicais</h2><p id="catalogStatus" class="status" aria-live="polite">Carregando cat&#225;logo...</p><section class="grid" id="cards"></section>
 <h2>Plataformas</h2><div class="platforms"><a class="youtube" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Music</a><a class="spotify" href="https://open.spotify.com/" target="_blank" rel="noopener">Spotify</a></div>
-<p class="note">Reprodu&#231;&#227;o pelo player oficial do YouTube. STANLEY MUSIC V1.4</p>
+<p class="note">Reprodu&#231;&#227;o pelo player oficial do YouTube. STANLEY MUSIC V1.5</p>
 </main><script>
 (function(){
 'use strict';
@@ -188,11 +190,48 @@ var genres=[
 ];
 var $=function(id){return document.getElementById(id)};
 var grid=$('cards'), api='', selected=null, frame=null, sequence=0, lastCard=null, currentRequest=null;
- var remoteCatalog={},catalogDate='',catalogBusy=false,activeQueue=[],queueIndex=0,queueName='',ytPlayer=null,ytGeneration=0,ytRequested=false,queueErrors={},lastActiveId='';
+ var remoteCatalog={},remoteArtists={},catalogDate='',catalogBusy=false,activeQueue=[],queueIndex=0,queueName='',ytPlayer=null,ytGeneration=0,ytRequested=false,queueErrors={},lastActiveId='';
  var catalogUrl='/-futebol-livre/stanley-music-catalogo.json';
+ var artistNames={"Sertanejo":["Jorge & Mateus","Gusttavo Lima","Henrique & Juliano","Z\u00e9 Neto & Cristiano","Luan Santana","Ana Castela","Maiara & Maraisa","Mar\u00edlia Mendon\u00e7a"],"Funk":["MC Livinho","MC IG","MC Ryan SP","MC Hariel","Ludmilla","MC Daniel"],"Pagode":["Sorriso Maroto","P\u00e9ricles","Thiaguinho","Dilsinho","Menos \u00e9 Mais","Turma do Pagode"],"Gospel":["Aline Barros","Fernandinho","Gabriela Rocha","Isadora Pompeo","Anderson Freire","Bruna Karla"],"Rap e Trap":["Matu\u00ea","Teto","WIU","Veigh","Djonga","Racionais MC\u2019s"],"Pop":["Taylor Swift","Ariana Grande","Bruno Mars","Lady Gaga","Dua Lipa","The Weeknd"],"Rock":["Linkin Park","Coldplay","Metallica","Foo Fighters","Imagine Dragons","Queen"],"Eletr\u00f4nica":["Alok","David Guetta","Martin Garrix","Calvin Harris","Ti\u00ebsto","Marshmello"]};
  function mergeItems(a,b){var seen={},out=[];(a||[]).concat(b||[]).forEach(function(it){if(it&&videoId(it.id)&&typeof it.title==='string'&&!seen[it.id]){seen[it.id]=true;out.push(it);}});return out;}
  function localItems(g){return g.items.map(function(it){return {id:it[0],title:it[1],channel:it[2],genre:g.name,year:2026};});}
  function genreItems(g){return mergeItems(remoteCatalog[g.name],localItems(g));}
+ function cleanArtistRows(value,g){
+  if(!Array.isArray(value))return [];
+  return value.filter(function(a){return a&&typeof a.name==='string'&&artistNames[g.name].indexOf(a.name)>=0&&Array.isArray(a.tracks);}).map(function(a){
+   return {name:a.name,photo:typeof a.photo==='string'&&/^https:\/\//i.test(a.photo)?a.photo:'',playlistTitle:String(a.playlistTitle||'Sele\u00e7\u00e3o do canal'),type:a.type==='playlist'?'playlist':'channel',tracks:mergeItems(a.tracks.slice(0,24).map(function(t){return {id:t.id,title:String(t.title||''),channel:String(t.channel||a.name),genre:g.name,year:String(t.publishedAt||'').slice(0,4)};}),[])};
+  }).filter(function(a){return a.tracks.length;});
+ }
+ function currentGenre(){for(var i=0;i<genres.length;i++)if(genres[i].name===selected)return genres[i];return null;}
+ function artistCard(name,detail,photo,classes,click){
+  var b=document.createElement('button');b.type='button';b.className='artist-card'+(classes?' '+classes:'');b.setAttribute('data-artist',name);
+  var av=document.createElement('span');av.className='artist-photo';av.textContent=name.split(' ').slice(0,2).map(function(w){return w.charAt(0);}).join('');
+  if(photo){var img=document.createElement('img');img.alt='';img.src=photo;img.onerror=function(){if(this.parentNode)this.parentNode.removeChild(this);};av.appendChild(img);}
+  var info=document.createElement('span');info.className='artist-info';var title=document.createElement('strong'),small=document.createElement('small');title.textContent=name;small.textContent=detail;info.appendChild(title);info.appendChild(small);b.appendChild(av);b.appendChild(info);
+  b.onclick=function(){click(b);};return b;
+ }
+ function renderArtists(g,focus){
+  if(!g)return;var box=$('artistGrid'),active=document.activeElement,key=active&&active.getAttribute('data-artist');
+  if(lastCard&&lastCard.parentNode===box&&!focus){var lastKey=lastCard.getAttribute('data-artist');}
+  box.innerHTML='';$('artistsSection').hidden=false;$('artistsTitle').textContent=g.name+' \u00b7 Artistas';
+  var artists=remoteArtists[g.name]||[],available=0;
+  artistNames[g.name].forEach(function(name){
+   var a=null;for(var i=0;i<artists.length;i++)if(artists[i].name===name){a=artists[i];break;}
+   if(a)available++;
+   var detail=a?(a.tracks.length+' m\u00fasicas \u00b7 '+(a.type==='playlist'?'Playlist do canal':'Sele\u00e7\u00e3o do canal')):'Aguardando playlist';
+   var b=artistCard(name,detail,a?a.photo:'',a?'':'pending',function(card){
+    if(!a){$('artistStatus').textContent='A playlist de '+name+' ainda n\u00e3o est\u00e1 dispon\u00edvel no cat\u00e1logo. Escolha outro artista ou a sele\u00e7\u00e3o do estilo.';return;}
+    lastCard=card;openQueue(a.tracks,0,a.name+' \u00b7 '+a.playlistTitle,true);
+   });box.appendChild(b);
+   if(lastKey===name)lastCard=b;
+  });
+  var mix=artistCard('Mix '+g.name,'Todos os artistas \u00b7 '+genreItems(g).length+' v\u00eddeos','', 'mix',function(card){lastCard=card;openQueue(genreItems(g),0,g.name+' \u00b7 Mix',true);});box.appendChild(mix);if(lastKey===mix.getAttribute('data-artist'))lastCard=mix;
+  $('artistStatus').textContent=available?available+' artistas com playlists dispon\u00edveis. Escolha um artista ou o mix do estilo.':'As playlists por artista ser\u00e3o preenchidas pela atualiza\u00e7\u00e3o autom\u00e1tica. O mix do estilo j\u00e1 est\u00e1 dispon\u00edvel.';
+  if(focus){moveTo($('artistsSection'));var first=box.querySelector('button:not(.pending)');if(first)first.focus();}
+  else if(key){var nodes=box.querySelectorAll('button');for(var z=0;z<nodes.length;z++)if(nodes[z].getAttribute('data-artist')===key){nodes[z].focus();break;}}
+ }
+ function returnStyles(){ $('artistsSection').hidden=true;moveTo($('stylesTitle'));var a=grid.querySelector('.active');if(a)a.focus();else if(grid.firstChild)grid.firstChild.focus(); }
+ $('artistBack').onclick=returnStyles;
  function catalogLoad(){
   if(catalogBusy)return;catalogBusy=true;
   var x=new XMLHttpRequest();x.open('GET',catalogUrl+'?v='+Date.now(),true);x.timeout=12000;
@@ -200,7 +239,7 @@ var grid=$('cards'), api='', selected=null, frame=null, sequence=0, lastCard=nul
   x.onerror=fail;x.ontimeout=fail;x.onload=function(){catalogBusy=false;if(x.status!==200){fail();return;}try{
    var doc=JSON.parse(x.responseText);if(!doc||!doc.categories)throw Error('cat\u00e1logo');
    var next={};genres.forEach(function(g){var rows=doc.categories[g.name];if(!Array.isArray(rows))return;next[g.name]=mergeItems(rows.slice(0,30).map(function(it){return {id:it.id,title:String(it.title||''),channel:String(it.channel||'YouTube'),genre:g.name,year:String(it.publishedAt||'').slice(0,4)};}),[]);});
-   remoteCatalog=next;var d=new Date(doc.updatedAt);catalogDate=isNaN(d.getTime())?'recente':d.toLocaleString('pt-BR');
+   remoteCatalog=next;var incoming={};genres.forEach(function(g){incoming[g.name]=cleanArtistRows(doc.artists&&doc.artists[g.name],g);});remoteArtists=incoming;if(!$('artistsSection').hidden)renderArtists(currentGenre(),false);var d=new Date(doc.updatedAt);catalogDate=isNaN(d.getTime())?'recente':d.toLocaleString('pt-BR');
    $('catalogStatus').textContent='Cat\u00e1logo atualizado: '+catalogDate;
   }catch(e){fail();}};x.send();
  }
@@ -292,7 +331,7 @@ function closePlayer(){
  if(lastCard){lastCard.focus();moveTo(lastCard)}else{$('q').focus()}
 }
 function allItems(){
- var out=[];genres.forEach(function(g){out=mergeItems(out,genreItems(g));});return out;
+ var out=[];genres.forEach(function(g){out=mergeItems(out,genreItems(g));(remoteArtists[g.name]||[]).forEach(function(a){out=mergeItems(out,a.tracks);});});return out;
 }
 function showResults(items,title,status){
  $('resultSection').hidden=false;$('resultTitle').textContent=title;$('resultStatus').textContent=status||'';
@@ -308,9 +347,8 @@ function showGenre(g,card){
  lastCard=card;selected=g.name;
  var nodes=grid.querySelectorAll('button');for(var i=0;i<nodes.length;i++){nodes[i].className='card'+(nodes[i]===card?' active':'');nodes[i].setAttribute('aria-pressed',nodes[i]===card?'true':'false')}
  sequence++;if(currentRequest){currentRequest.abort();currentRequest=null}
- var items=genreItems(g);
  $('resultSection').hidden=true;
- openQueue(items,0,g.name,true);
+ renderArtists(g,true);
 }
 genres.forEach(function(g){
  var b=document.createElement('button');b.type='button';b.className='card';b.setAttribute('aria-pressed','false');
@@ -320,6 +358,7 @@ genres.forEach(function(g){
 function yt(q){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q)}
 function search(value){
  var q=value.trim();if(!q)return;
+ $('artistsSection').hidden=true;
  sequence++;var token=sequence;if(currentRequest){currentRequest.abort();currentRequest=null}
  $('ytSearch').href=yt(q);var link=parseLink(q);
  if(link){lastCard=null;play(link,link.list?'Playlist do YouTube':'V\u00eddeo do YouTube','Link informado');return}
@@ -339,11 +378,12 @@ $('apiToggle').onclick=function(){var show=$('apiPanel').hidden;$('apiPanel').hi
 $('apiForm').onsubmit=function(e){e.preventDefault();api=$('apiKey').value.trim();$('apiKey').value='';$('apiStatus').textContent=api?'Chave configurada nesta sess\u00e3o. A pr\u00f3xima busca consultar\u00e1 o YouTube.':'Nenhuma chave informada.'};
 $('clearApi').onclick=function(){api='';$('apiKey').value='';sequence++;if(currentRequest){currentRequest.abort();currentRequest=null}$('apiStatus').textContent='Busca online desativada.'};
 $('stop').onclick=closePlayer;
-$('backCards').onclick=function(){moveTo($('stylesTitle'));if(lastCard&&lastCard.className.indexOf('card')>=0)lastCard.focus();else if(grid.firstChild)grid.firstChild.focus()};
+$('backCards').onclick=function(){if(currentGenre()&&lastCard&&lastCard.className.indexOf('artist-card')>=0){$('artistsSection').hidden=false;moveTo($('artistsSection'));lastCard.focus();}else returnStyles();};
 $('screen').onclick=function(){if(!frame)return;var el=$('videoWrap'),fn=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen||el.mozRequestFullScreen;try{if(fn){var result=fn.call(el);if(result&&result.catch)result.catch(function(){ $('nowDetail').textContent='Use o bot\u00e3o de tela cheia do player oficial.'})}else $('nowDetail').textContent='Use o bot\u00e3o de tela cheia do player oficial.'}catch(e){$('nowDetail').textContent='Use o bot\u00e3o de tela cheia do player oficial.'}};
 document.addEventListener('keydown',function(e){
  var key=e.key||({37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',13:'Enter',27:'Escape'}[e.keyCode]||'');
  if(key==='Escape'&&!$('player').hidden){closePlayer();e.preventDefault();return}
+ if(key==='Escape'&&!$('artistsSection').hidden){returnStyles();e.preventDefault();return}
  if(e.target&&e.target.tagName==='INPUT')return;
  var d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[key];if(!d)return;
  var els=Array.prototype.slice.call(document.querySelectorAll('a,button,input,iframe')).filter(function(el){return el.offsetWidth>0&&el.offsetHeight>0&&!el.disabled});
