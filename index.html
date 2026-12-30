@@ -73,15 +73,15 @@ if(urls.tv==='https://stanleyziinho.github.io/-futebol-livre/stanley-tv.html'){u
 if(urls.retro==='https://stanleyziinho.github.io/stanley-play/retro.html'){delete urls.retro;try{localStorage.setItem('stanleyHubLinksV2',JSON.stringify(urls))}catch(e){}}
 var cards=Array.prototype.slice.call(document.querySelectorAll('.tile'));
 var backdrop=document.getElementById('backdrop'),dialogContent=document.getElementById('dialogContent'),title=document.getElementById('dialogTitle'),saveBtn=document.getElementById('saveBtn');
-var lastCard=null;
-function updateClock(){var d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});var c=document.getElementById('connection');c.className='connection'+(navigator.onLine?'':' offline');c.innerHTML='<span class="dot"></span>'+(navigator.onLine?'ONLINE':'OFFLINE')}
-updateClock();setInterval(updateClock,30000);window.addEventListener('online',updateClock);window.addEventListener('offline',updateClock);
+var lastCard=null,connectionReady=false,connectionChecked=false;
+function updateClock(){var d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});var c=document.getElementById('connection');var online=navigator.onLine!==false&&connectionReady;c.className='connection'+(online?'':' offline');c.innerHTML='<span class="dot"></span>'+(online?'ONLINE':navigator.onLine===false?'OFFLINE':connectionChecked?'RECONECTANDO':'CONECTANDO');}
+updateClock();setInterval(updateClock,30000);window.addEventListener('online',function(){connectionChecked=false;lastCheck=0;updateClock();checkUpdate(false)});window.addEventListener('offline',function(){connectionReady=false;connectionChecked=true;updateClock()});
 function focusCard(el){if(!el)return;cards.forEach(function(x){x.classList.remove('focused')});el.classList.add('focused');el.focus({preventScroll:true})}
 function showDialog(heading,markup,save){lastCard=document.activeElement;title.textContent=heading;dialogContent.innerHTML=markup;saveBtn.hidden=!save;backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');document.getElementById('closeBtn').focus()}
 function closeDialog(){backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');if(lastCard&&lastCard.focus)lastCard.focus()}
 function launch(k){var url=urls[k]||defaults[k];if(!/^https:\/\//i.test(url)){showDialog('Link inv\u00E1lido','<p>Configure um endere\u00E7o HTTPS v\u00E1lido em Configura\u00E7\u00F5es.</p>',false);return}window.location.href=url}
 function act(k){if(k==='music'){window.location.href=defaults.music||'stanley-music.html';return}if(k==='sports'||k==='tv'||k==='retro'){launch(k);return}
-if(k==='settings'){var keys=['sports','tv','retro'],labels=['Stanley Sports','Stanley TV','Stanley Retr\u00F4'];var html='<p>STANLEY HUB V3.4</p><button class="action" id="hubUpdate">Verificar atualiza&#231;&#245;es</button><p id="hubUpdateStatus"></p><p>Altere os endere\u00E7os se os aplicativos forem publicados em outras p\u00E1ginas.</p>';keys.forEach(function(x,i){html+='<label for="url_'+x+'">'+labels[i]+'</label><input id="url_'+x+'" type="url" spellcheck="false">'});showDialog('Configura\u00E7\u00F5es',html,true);document.getElementById('hubUpdate').onclick=function(){checkUpdate(true)};keys.forEach(function(x){document.getElementById('url_'+x).value=urls[x]||defaults[x]});return}
+if(k==='settings'){var keys=['sports','tv','retro'],labels=['Stanley Sports','Stanley TV','Stanley Retr\u00F4'];var html='<p>STANLEY HUB V4.1</p><button class="action" id="hubUpdate">Verificar atualiza&#231;&#245;es</button><p id="hubUpdateStatus"></p><p>Altere os endere\u00E7os se os aplicativos forem publicados em outras p\u00E1ginas.</p>';keys.forEach(function(x,i){html+='<label for="url_'+x+'">'+labels[i]+'</label><input id="url_'+x+'" type="url" spellcheck="false">'});showDialog('Configura\u00E7\u00F5es',html,true);document.getElementById('hubUpdate').onclick=function(){checkUpdate(true)};keys.forEach(function(x){document.getElementById('url_'+x).value=urls[x]||defaults[x]});return}
 if(k==='apps'){showDialog('Aplicativos','<p>Selecione um dos tr\u00EAs cards superiores para abrir Stanley Sports, Stanley TV ou Stanley Retr\u00F4.</p>',false);return}
 showDialog('Jogos instalados','<p>A execu\u00E7\u00E3o de jogos locais ser\u00E1 adicionada quando criarmos o APK Android. Por enquanto, use o Stanley Retr\u00F4 para os jogos online.</p>',false)}
 cards.forEach(function(c){c.addEventListener('click',function(){act(c.getAttribute('data-app'))});c.addEventListener('mouseenter',function(){cards.forEach(function(x){x.classList.remove('focused')});c.classList.add('focused')});c.addEventListener('focus',function(){cards.forEach(function(x){x.classList.remove('focused')});c.classList.add('focused')})});
@@ -95,20 +95,29 @@ var current=document.activeElement;if(cards.indexOf(current)<0)return;var main=c
 if(e.key==='ArrowUp' && i>=0){e.preventDefault();focusCard(document.querySelector('.gear'));return}if(i<0){if(e.key==='ArrowDown'){e.preventDefault();focusCard(main[0])}return}e.preventDefault();focusCard(main[(i+(e.key==='ArrowLeft'?main.length-1:1))%main.length]);});
 focusCard(document.querySelector(".hero"));
 
-var HUB_VERSION=34, checking=false;
+var HUB_VERSION=34,checking=false,lastCheck=0;
 function checkUpdate(manual){
- if(checking)return;checking=true;
- var status=document.getElementById('hubUpdateStatus');
+ if(navigator.onLine===false){var st=document.getElementById('hubUpdateStatus');if(manual&&st)st.textContent='Sem conexao. Aguarde a rede retornar.';return;}
+ if(checking||(!manual&&Date.now()-lastCheck<8000))return;
+ checking=true;lastCheck=Date.now();
+ var status=document.getElementById('hubUpdateStatus'),xhr=new XMLHttpRequest();
  if(manual&&status)status.textContent='Verificando...';
- fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('HTTP');return r.json()}).then(function(v){
- if(!v.links||typeof v.version!=='number')throw Error('Formato');
- Object.keys(v.links).forEach(function(k){if(Object.prototype.hasOwnProperty.call(defaults,k)||k==='music'){if(/^https:\/\//i.test(v.links[k])){if(urls[k]===defaults[k])delete urls[k];defaults[k]=v.links[k]}}});
- try{localStorage.setItem('stanleyHubLinksV2',JSON.stringify(urls))}catch(e){}
- if(v.version>HUB_VERSION){var u=new URL('index.html',location.href);if(new URL(location.href).searchParams.get('hubv')!==String(v.version)){u.searchParams.set('hubv',v.version);u.searchParams.set('t',Date.now());location.replace(u.href);return}if(status)status.textContent='Publicacao em andamento. Tente novamente.';}
- else if(manual&&status)status.textContent='Versao atual. Links oficiais sincronizados.';
- }).catch(function(){if(manual&&status)status.textContent='Nao foi possivel verificar. Tente novamente.';}).then(function(){checking=false});
+ function finish(ok){checking=false;connectionReady=ok;connectionChecked=true;updateClock();if(!ok&&manual&&status)status.textContent='Conexao indisponivel. Tente novamente.';}
+ xhr.open('GET','version.json?t='+Date.now(),true);xhr.timeout=8000;
+ xhr.onload=function(){try{
+   if(xhr.status!==200)throw Error('HTTP');var v=JSON.parse(xhr.responseText);
+   if(!v.links||typeof v.version!=='number')throw Error('Formato');
+   Object.keys(v.links).forEach(function(k){if(Object.prototype.hasOwnProperty.call(defaults,k)||k==='music'){if(/^https:\/\//i.test(v.links[k])){if(urls[k]===defaults[k])delete urls[k];defaults[k]=v.links[k]}}});
+   try{localStorage.setItem('stanleyHubLinksV2',JSON.stringify(urls))}catch(e){}
+   finish(true);
+   if(v.version>HUB_VERSION&&manual){
+     var target=document.getElementById('hubUpdateStatus');
+     if(target){target.textContent='Atualizacao disponivel. Reabra o HUB para carregar a nova versao.';}
+   }else if(manual&&status)status.textContent='Links oficiais sincronizados.';
+ }catch(e){finish(false)}};
+ xhr.onerror=function(){finish(false)};xhr.ontimeout=function(){finish(false)};xhr.send();
 }
-checkUpdate(false);window.addEventListener('pageshow',function(){checkUpdate(false)});document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate(false)});window.addEventListener('online',function(){checkUpdate(false)});setInterval(function(){if(!document.hidden)checkUpdate(false)},60000);
+checkUpdate(false);window.addEventListener('pageshow',function(){checkUpdate(false)});document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate(false)});setInterval(function(){if(!document.hidden)checkUpdate(false)},60000);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){});}
 
 })();
@@ -485,7 +494,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
 }
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+
 
 <script>
 (function(){
@@ -503,7 +512,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
       '<span id="slStatus">CONECTANDO...</span>'+
     '</div>'+
     '<div class="sl-screen">'+
-      '<video id="slVideo" autoplay muted playsinline webkit-playsinline></video>'+
+      '<video id="slVideo" preload="none" muted playsinline webkit-playsinline></video>'+
     '</div>'+
     '<div class="sl-controls">'+
       '<button id="slPlay">Reproduzir</button>'+
@@ -522,7 +531,8 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
   var retryTimer = null;
   var watchdog = null;
   var generation = 0;
-  var pausedByUser = false;
+  var pausedByUser = true;
+  var hlsPromise=null,attempts=0;
   var activeUrl = '';
 
   video.muted = true;
@@ -532,6 +542,18 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
     status.style.color = color || '#ffb0b0';
   }
 
+  function loadHLS(){
+    if(window.Hls)return Promise.resolve(window.Hls);
+    if(hlsPromise)return hlsPromise;
+    hlsPromise=new Promise(function(resolve,reject){
+      var script=document.createElement('script');
+      script.async=true;script.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js';
+      script.onload=function(){if(window.Hls)resolve(window.Hls);else{hlsPromise=null;reject(Error('Player indisponivel'));}};
+      script.onerror=function(){hlsPromise=null;script.remove();reject(Error('Rede indisponivel'));};
+      document.head.appendChild(script);
+    });
+    return hlsPromise;
+  }
   function stop(){
     generation++;
     clearTimeout(retryTimer);
@@ -548,10 +570,10 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
 
   function offline(){
     stop();
-    setStatus('AGUARDANDO TRANSMISSAO');
-    if(!pausedByUser && !document.hidden){
-      retryTimer = setTimeout(connect,20000);
-    }
+    setStatus('TRANSMISSAO INDISPONIVEL');
+    if(!pausedByUser && !document.hidden && navigator.onLine!==false && attempts<2){
+      attempts++;retryTimer=setTimeout(connect,45000*attempts);
+    }else{pausedByUser=true;playBtn.textContent='Reproduzir';setStatus('PRESSIONE REPRODUZIR');}
   }
 
   function getUrl(){
@@ -622,31 +644,24 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
         video.src = source;
         play();
 
-      }else if(window.Hls && Hls.isSupported()){
-
-        hls = new Hls({
-          lowLatencyMode:true,
-          maxBufferLength:10,
-          maxMaxBufferLength:20,
-          liveSyncDurationCount:3,
-          enableWorker:true
-        });
-
-        hls.attachMedia(video);
-        hls.loadSource(source);
-
-        hls.on(Hls.Events.MANIFEST_PARSED,function(){
-          if(current === generation) play();
-        });
-
-        hls.on(Hls.Events.ERROR,function(event,data){
-          if(current === generation && data.fatal){
-            offline();
-          }
-        });
-
       }else{
-        throw Error('Player incompativel');
+        return loadHLS().then(function(Hls){
+          if(current!==generation||pausedByUser)return;
+          if(!Hls.isSupported())throw Error('Player incompatÃ­vel');
+          hls = new Hls({
+            lowLatencyMode:false,
+            maxBufferLength:8,
+            maxMaxBufferLength:12,
+            maxBufferSize:10000000,
+            backBufferLength:0,
+            liveSyncDurationCount:3,
+            enableWorker:true
+          });
+          hls.attachMedia(video);
+          hls.loadSource(source);
+          hls.on(Hls.Events.MANIFEST_PARSED,function(){if(current===generation)play();});
+          hls.on(Hls.Events.ERROR,function(event,data){if(current===generation&&data.fatal)offline();});
+        });
       }
 
     }).catch(function(){
@@ -655,9 +670,9 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
   }
 
   video.addEventListener('playing',function(){
-    clearTimeout(watchdog);
+    attempts=0;clearTimeout(watchdog);
     video.style.visibility = 'visible';
-    setStatus('● AO VIVO','#43e6a0');
+    setStatus('â AO VIVO','#43e6a0');
     playBtn.textContent = 'Pausar';
   });
 
@@ -681,7 +696,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
       playBtn.textContent = 'Reproduzir';
       setStatus('PAUSADO');
     }else{
-      pausedByUser = false;
+      pausedByUser = false;attempts=0;
       if(video.getAttribute('src') || hls){
         play();
       }else{
@@ -697,7 +712,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
   };
 
   document.getElementById('slRetry').onclick = function(){
-    pausedByUser = false;
+    pausedByUser = false;attempts=0;
     connect();
   };
 
@@ -715,27 +730,13 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
     }catch(e){}
   };
 
-  document.getElementById('saveBtn')
-    .addEventListener('click',function(){
-      setTimeout(function(){
-        pausedByUser = false;
-        connect();
-      },300);
-    });
-
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden){
-      stop();
-    }else if(!pausedByUser){
-      connect();
-    }
-  });
-
-  window.addEventListener('pagehide',stop);
-
-  window.addEventListener('pageshow',function(e){
-    if(e.persisted && !pausedByUser) connect();
-  });
+  function releaseLive(){
+    pausedByUser=true;attempts=0;stop();
+    playBtn.textContent='Reproduzir';setStatus('PRESSIONE REPRODUZIR');
+  }
+  document.addEventListener('visibilitychange',function(){if(document.hidden)releaseLive();});
+  window.addEventListener('pagehide',releaseLive);
+  window.addEventListener('offline',function(){if(!pausedByUser){releaseLive();setStatus('SEM CONEXAO Â· REPRODUZA AO VOLTAR');}});
 
   document.addEventListener('keydown',function(e){
     var backdrop = document.getElementById('backdrop');
@@ -791,12 +792,12 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
     }
   },true);
 
-  document.title = 'STANLEY HUB V4.0';
+  document.title = 'STANLEY HUB V4.1 Â· LEVE';
 
   var footer = document.querySelector('footer span:last-child');
-  if(footer) footer.textContent = 'STANLEY HUB V4.0';
+  if(footer) footer.textContent = 'STANLEY HUB V4.1 Â· LEVE';
 
-  connect();
+  setStatus('PRESSIONE REPRODUZIR');
 
 })();
 </script>
